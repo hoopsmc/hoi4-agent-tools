@@ -4,6 +4,7 @@ import { comparePngImages } from '../core/image-diff.js';
 import {
   assertRenderDimensions,
   RenderBudget,
+  RENDER_MAX_AGGREGATE_PIXELS,
   RENDER_MAX_DIMENSION,
   RENDER_MAX_PIXELS,
 } from '../core/render-budget.js';
@@ -19,6 +20,7 @@ import type {
   GuiScene,
   GuiSceneElement,
   GuiTextGlyphLine,
+  GuiTextLayout,
   GuiTextureFrame,
 } from './types.js';
 
@@ -166,6 +168,24 @@ function actualGlyphMarkup(
   return '';
 }
 
+function textLineRect(rect: GuiRect, text: GuiTextLayout, index: number): GuiRect {
+  const totalHeight = text.lines.length * text.lineHeight;
+  const firstTop =
+    text.verticalAlignment === 'center'
+      ? rect.y + (rect.height - totalHeight) / 2
+      : text.verticalAlignment === 'bottom'
+        ? rect.y + rect.height - totalHeight
+        : rect.y;
+  const width = text.lineWidths[index] ?? 0;
+  const x =
+    text.horizontalAlignment === 'center'
+      ? rect.x + (rect.width - width) / 2
+      : text.horizontalAlignment === 'right'
+        ? rect.x + rect.width - width
+        : rect.x;
+  return { x, y: firstTop + index * text.lineHeight, width, height: text.lineHeight };
+}
+
 function renderText(
   element: GuiSceneElement,
   toolText: DeterministicSvgTextRenderer,
@@ -174,23 +194,9 @@ function renderText(
   const text = element.text;
   if (text === undefined || text.lines.length === 0) return '';
   const rect = element.unclippedRect;
-  const totalHeight = text.lines.length * text.lineHeight;
-  const firstTop =
-    text.verticalAlignment === 'center'
-      ? rect.y + (rect.height - totalHeight) / 2
-      : text.verticalAlignment === 'bottom'
-        ? rect.y + rect.height - totalHeight
-        : rect.y;
   const lines = text.lines.map((line, index) => {
-    const width = text.lineWidths[index] ?? 0;
-    const originX =
-      text.horizontalAlignment === 'center'
-        ? rect.x + (rect.width - width) / 2
-        : text.horizontalAlignment === 'right'
-          ? rect.x + rect.width - width
-          : rect.x;
+    const { x: originX, y: lineTop, width } = textLineRect(rect, text, index);
     const glyphLine = text.glyphLines[index];
-    const lineTop = firstTop + index * text.lineHeight;
     const baseline =
       lineTop +
       (glyphLine === undefined || glyphLine.source === 'deterministic-fallback'
@@ -815,7 +821,85 @@ export function hierarchyToSvg(scene: GuiScene): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs>${toolText.definitions()}</defs><rect width="100%" height="100%" fill="#111820"/>${heading}${content}${note}</svg>`;
 }
 
-function sceneLayoutEvidence(scene: GuiScene): Record<string, unknown> {
+interface BackgroundSample {
+  x: number;
+  y: number;
+  rgb: [number, number, number];
+  alpha: number;
+}
+
+/** Sample the composited artwork once, without labels, inline text icons or the tooltip. */
+async function textBackgrounds(
+  scene: GuiScene,
+  budget: RenderBudget,
+  signal?: AbortSignal,
+): Promise<Map<string, BackgroundSample[]>> {
+  const samples = new Map<string, BackgroundSample[]>();
+  const { width, height } = scene.resolution;
+  for (const element of scene.elements) {
+    const text = element.text;
+    if (!element.visible || !text?.lines.length) continue;
+    const clip = text.fixedSize ? element.rect : element.clipRect;
+    const points: BackgroundSample[] = [];
+    // At most nine pixels per label, even for long descriptions.
+    const last = text.lines.length - 1;
+    for (const index of new Set([0, Math.floor(last / 2), last])) {
+      if (!text.lines[index]?.trim()) continue;
+      const line = textLineRect(element.unclippedRect, text, index);
+      const left = Math.max(0, line.x, clip?.x ?? 0);
+      const top = Math.max(0, line.y, clip?.y ?? 0);
+      const right = Math.min(width, line.x + line.width, clip ? clip.x + clip.width : width);
+      const bottom = Math.min(height, line.y + line.height, clip ? clip.y + clip.height : height);
+      if (left >= right || top >= bottom) continue;
+      const y = Math.floor((top + bottom) / 2);
+      for (const fraction of [0.2, 0.5, 0.8]) {
+        const x = Math.floor(left + (right - left) * fraction);
+        if (!points.some((point) => point.x === x && point.y === y))
+          points.push({ x, y, rgb: [0, 0, 0], alpha: 0 });
+      }
+    }
+    if (points.length) samples.set(element.id, points);
+  }
+  if (!samples.size) return samples;
+  signal?.throwIfAborted();
+  // Optional evidence must not displace any requested raster at the budget ceiling.
+  if (width * height > RENDER_MAX_AGGREGATE_PIXELS - budget.reservedPixels) return new Map();
+  const { tooltipPreview: _tooltip, ...base } = scene;
+  const art = {
+    ...base,
+    elements: scene.elements.map(({ text: _text, ...element }) => element),
+  };
+  const svg =
+    signal === undefined
+      ? sceneToSvg(art, 'full')
+      : await sceneToSvgCooperative(art, 'full', signal);
+  try {
+    budget.reserveRasterOperation(`gui-variant:${sha256Bytes(svg)}`, 'GUI text background');
+  } catch (error) {
+    if (error instanceof ServiceError && error.code === 'RENDER_RASTER_OPERATION_BUDGET_BLOCKED')
+      return new Map();
+    throw error;
+  }
+  budget.reserve(width, height, 'GUI text background');
+  const pixels = await sharp(Buffer.from(svg), { limitInputPixels: RENDER_MAX_PIXELS })
+    .ensureAlpha()
+    .raw()
+    .toBuffer();
+  signal?.throwIfAborted();
+  for (const points of samples.values()) {
+    for (const point of points) {
+      const offset = (point.y * width + point.x) * 4;
+      point.rgb = [pixels[offset]!, pixels[offset + 1]!, pixels[offset + 2]!];
+      point.alpha = pixels[offset + 3]!;
+    }
+  }
+  return samples;
+}
+
+function sceneLayoutEvidence(
+  scene: GuiScene,
+  backgrounds?: Map<string, BackgroundSample[]>,
+): Record<string, unknown> {
   return {
     ...scene,
     ...(scene.tooltipPreview === undefined
@@ -878,6 +962,9 @@ function sceneLayoutEvidence(scene: GuiScene): Record<string, unknown> {
         : {
             text: {
               ...element.text,
+              ...(backgrounds?.has(element.id)
+                ? { backgroundSamples: backgrounds.get(element.id) }
+                : {}),
               glyphLines: element.text.glyphLines.map((line) => ({
                 source: line.source,
                 sourceHash: line.sourceHash,
@@ -997,6 +1084,9 @@ export async function renderGuiScene(
     }
     images = rendered;
   }
+  // Only the primary layout artifact needs samples. Gallery and comparison renders share its budget.
+  const backgrounds =
+    variants === defaultVariants ? await textBackgrounds(scene, budget, signal) : undefined;
   return {
     scene,
     images,
@@ -1004,7 +1094,7 @@ export async function renderGuiScene(
     layoutJson: `${canonicalJson({
       offline: true,
       renderer: 'hoi4-agent-tools',
-      scene: sceneLayoutEvidence(scene),
+      scene: sceneLayoutEvidence(scene, backgrounds),
     })}\n`,
     scenarioJson: `${canonicalJson({ offline: true, scenario: scene.scenario })}\n`,
     diagnostics: scene.diagnostics,

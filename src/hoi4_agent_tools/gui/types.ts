@@ -509,6 +509,12 @@ export interface GuiSceneElement {
   clipped: boolean;
   scale: number;
   state: GuiPreviewState;
+  /** Nearest container that moves this instance, excluding fixed margins and the controls themselves. */
+  scrollHost?: {
+    id: string;
+    name: string;
+    tracks: { axis: 'horizontal' | 'vertical'; id: string; rect: GuiRect; visible: boolean }[];
+  };
   progressRatio?: number;
   scroll?: {
     viewport: GuiRect;

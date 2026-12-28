@@ -1723,6 +1723,11 @@ async function layoutAttachedScrollbars(
     maximumX,
     maximumY,
   };
+  const host: NonNullable<GuiSceneElement['scrollHost']> = {
+    id: owner.id,
+    name: owner.name,
+    tracks: [],
+  };
   let fixed = false;
   for (const child of childOutput) {
     context.work.spend('container scroll translation');
@@ -1735,6 +1740,8 @@ async function layoutAttachedScrollbars(
       );
       continue;
     }
+    // Inner containers have already bound their rows to the nearer host.
+    child.scrollHost ??= host;
     for (const rect of new Set([
       child.unclippedRect,
       childGeometry.contentRect,
@@ -1904,6 +1911,7 @@ async function layoutAttachedScrollbars(
     );
   }
   for (const bar of barLayouts) {
+    const suffix = `${instanceSuffix}#scrollbar-${definition.id}-${bar.index}`;
     await layoutElement(
       {
         ...bar.definition,
@@ -1924,7 +1932,7 @@ async function layoutAttachedScrollbars(
       scale,
       depth + 1,
       context,
-      `${instanceSuffix}#scrollbar-${definition.id}-${bar.index}`,
+      suffix,
       rowIndex,
       {
         ...rowValues,
@@ -1936,6 +1944,14 @@ async function layoutAttachedScrollbars(
       geometry.appearanceVisible && bar.shown,
       geometry.clipChain,
     );
+    const track = context.instancesById.get(`${bar.definition.id}:role-track${suffix}`);
+    if (track !== undefined)
+      host.tracks.push({
+        axis: bar.horizontal ? 'horizontal' : 'vertical',
+        id: track.id,
+        rect: track.unclippedRect,
+        visible: track.visible,
+      });
   }
 }
 
@@ -3816,6 +3832,14 @@ export async function buildGuiScene(
     });
   }
   refreshSceneClips(context);
+  // An outer container may have moved or clipped an inner track after its first layout.
+  for (const element of output) {
+    for (const track of element.scrollHost?.tracks ?? []) {
+      const final = context.instancesById.get(track.id)!;
+      track.visible = final.visible;
+      track.rect = final.rect;
+    }
+  }
   let tooltipPreview: GuiScene['tooltipPreview'];
   if (scenario.tooltip !== undefined) {
     const { target: targetToken, x, y, width, padding } = scenario.tooltip;
