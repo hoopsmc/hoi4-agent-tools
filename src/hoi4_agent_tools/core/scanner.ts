@@ -16,6 +16,26 @@ import { isWithin, type ResolvedRoot, type ResolvedWorkspace, type RootKind } fr
 const SCAN_IO_CONCURRENCY = 8;
 const SCAN_READ_BATCH_BYTES = 16_777_216;
 
+/** Only for files discovered by a walk. A caller opening a specific path still needs its error. */
+export function disappearedDuringScan(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    'code' in error &&
+    (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+  );
+}
+
+/** Check every rejection so a missing sibling never hides a safety or I/O error. */
+function completeBatch(results: readonly PromiseSettledResult<unknown>[]): boolean {
+  let complete = true;
+  for (const result of results) {
+    if (result.status === 'fulfilled') continue;
+    if (!disappearedDuringScan(result.reason)) throw result.reason;
+    complete = false;
+  }
+  return complete;
+}
+
 export interface PreparedSource {
   relativePath: string;
   absolutePath: string;
@@ -498,6 +518,7 @@ export class WorkspaceScanner {
       }
       const resultBefore = result.length;
       const enumeratedBefore = enumeratedFiles;
+      let complete = true;
       // Re-enumerate every other root: installing content or changing load order can
       // invalidate a mod inventory.
       const matches = iterateFiles(options.patterns, {
@@ -536,8 +557,7 @@ export class WorkspaceScanner {
           entry.status === 'fulfilled' ? [entry.value] : [],
         );
         try {
-          const failed = prepared.find((entry) => entry.status === 'rejected');
-          if (failed?.status === 'rejected') throw failed.reason;
+          if (!completeBatch(prepared)) complete = false;
           const readable = opened.filter(({ metadata }) => metadata.isFile());
           let reserved = 0;
           for (const source of readable) {
@@ -611,8 +631,7 @@ export class WorkspaceScanner {
                 return { bytes, sha256: undefined };
               }),
             );
-            const readFailure = reads.find((entry) => entry.status === 'rejected');
-            if (readFailure?.status === 'rejected') throw readFailure.reason;
+            if (!completeBatch(reads)) complete = false;
             for (const [index, read] of reads.entries()) {
               if (read.status !== 'fulfilled') continue;
               const source = group[index]!;
@@ -647,7 +666,8 @@ export class WorkspaceScanner {
           await Promise.all(opened.map(({ handle }) => handle.close()));
         }
       }
-      if (inventoryKey !== undefined && fingerprint !== undefined) {
+      // A file that was momentarily absent must be rediscovered on the next walk.
+      if (complete && inventoryKey !== undefined && fingerprint !== undefined) {
         const walked = result.slice(resultBefore);
         this.rememberGameInventory(inventoryKey, {
           fingerprint,

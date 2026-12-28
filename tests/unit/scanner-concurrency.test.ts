@@ -130,6 +130,25 @@ describe('bounded parallel source verification', () => {
     expect(repeated.map(({ sha256 }) => sha256)).toEqual(result.map(({ sha256 }) => sha256));
   });
 
+  it.each(['onOpen', 'onRead'] as const)(
+    'keeps the other files when one vanishes at %s',
+    async (stage) => {
+      const { workspace } = await fixture(9);
+      const scanner = new WorkspaceScanner();
+      let moved = '';
+      tracking[stage] = async (file) => {
+        moved = path.basename(file);
+        await rename(file, `${file}.old`);
+      };
+      const files = await scanner.scan(workspace, { patterns: ['*.txt'] });
+      expect(moved).not.toBe('');
+      expect(files).toHaveLength(8);
+      expect(files.map((file) => file.relativePath)).not.toContain(moved);
+      expect(tracking.active).toBe(0);
+      expect(await scanner.scan(workspace, { patterns: ['*.txt'] })).toEqual(files);
+    },
+  );
+
   it('closes every prepared handle when the aggregate byte budget rejects a batch', async () => {
     const { workspace } = await fixture(8);
     await expect(
