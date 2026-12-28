@@ -36,6 +36,7 @@ import {
   parseLocalisation,
   SOURCE_MAX_BYTES,
   sourcePartialLimitDiagnostics,
+  type LocalisationDocument,
   type SourceReplacement,
 } from '../core/source/index.js';
 import {
@@ -81,7 +82,7 @@ import {
   resolveScenarioScriptedLocalisation,
 } from './scenario-generator.js';
 import { parseGeneratedScenarioOptions, parsePreviewScenario } from './scenario.js';
-import { buildGuiSourceGraph } from './source-graph.js';
+import { buildGuiSourceGraph, isGuiAssetDefinition } from './source-graph.js';
 import { trueTypeForLanguage } from './font-catalog.js';
 import {
   guiEngineKeyDiagnostics,
@@ -1501,6 +1502,7 @@ export class ScriptedGuiStudio {
     files: readonly ScannedFile[],
     scope: string,
     additionalLocalisationKeys: readonly string[] = [],
+    localisationDocuments?: WeakMap<ScannedFile, LocalisationDocument>,
   ): GuiStudioScanResult {
     const key = `${scope}:${hashCanonical(additionalLocalisationKeys)}:${hashCanonical(
       files.map(({ displayPath, sha256, shadowedBy }) => ({
@@ -1518,7 +1520,12 @@ export class ScriptedGuiStudio {
     const retainedFiles = [...files];
     const scanned = {
       files: retainedFiles,
-      graph: buildGuiSourceGraph(retainedFiles, undefined, additionalLocalisationKeys),
+      graph: buildGuiSourceGraph(
+        retainedFiles,
+        undefined,
+        additionalLocalisationKeys,
+        localisationDocuments === undefined ? {} : { localisationDocuments },
+      ),
     };
     // One graph per scope: a preview builds layout, game-layout and definition graphs, and a
     // single shared slot made each repeat call rebuild all of them.
@@ -1691,10 +1698,13 @@ export class ScriptedGuiStudio {
     ]);
     const definitionFiles = mergeScannedFiles(layoutFiles, linkedDefinitions, localisation);
     await stage('Building GUI source graph');
+    // Both graphs see the same scanned translations. Keep their parse trees only for this call.
+    const localisationDocuments = new WeakMap<ScannedFile, LocalisationDocument>();
     const definitions = this.graphForFiles(
-      definitionFiles,
+      definitionFiles.filter(isGuiAssetDefinition),
       `definitions:${workspaceId}`,
       additionalLocalisationKeys,
+      localisationDocuments,
     );
     assertTargetWindowAvailable(definitions.graph, windowName);
     // Keys the game refuses at load, checked against the game's own .gui files (issue 220).
@@ -1833,7 +1843,7 @@ export class ScriptedGuiStudio {
         selectedPaths.add(font.sourcePath);
     keepReferencedDefinitionSources(definitions.graph, selectedPaths);
     const files = mergeScannedFiles(
-      definitions.files.filter(
+      definitionFiles.filter(
         (file) =>
           !/\.(?:gui|gfx)$/iu.test(file.relativePath) || selectedPaths.has(file.displayPath),
       ),
@@ -1845,6 +1855,7 @@ export class ScriptedGuiStudio {
       files,
       `window:${workspaceId}:${windowName}`,
       additionalLocalisationKeys,
+      localisationDocuments,
     );
     return {
       ...scanned,

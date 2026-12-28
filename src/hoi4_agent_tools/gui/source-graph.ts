@@ -17,6 +17,8 @@ import {
   parseLocalisation,
   type AssignmentNode,
   type BlockNode,
+  type LocalisationDocument,
+  type LocalisationEntry,
   type SourceDocument,
   type SourceValue,
 } from '../core/source/index.js';
@@ -392,6 +394,11 @@ function fileKind(file: ScannedFile): GuiSourceKind | undefined {
   }
   if (lower.endsWith('.yml')) return 'localisation_file';
   return undefined;
+}
+
+/** Ordinary scripts contribute diagnostics and conditions only in the final window graph. */
+export function isGuiAssetDefinition(file: ScannedFile): boolean {
+  return !/\.txt$/iu.test(file.relativePath) || fileKind(file) !== undefined;
 }
 
 function addNode(nodes: GuiSourceNode[], node: GuiSourceNode): void {
@@ -1869,7 +1876,10 @@ export function buildGuiSourceGraph(
   files: readonly ScannedFile[],
   providedIndex?: SymbolIndex,
   additionalLocalisationKeys: readonly string[] = [],
-  limits: { maximumLocalisationCandidates?: number } = {},
+  options: {
+    maximumLocalisationCandidates?: number;
+    localisationDocuments?: WeakMap<ScannedFile, LocalisationDocument>;
+  } = {},
 ): GuiSourceGraph {
   const sharedIndex = providedIndex ?? new SymbolIndex();
   const activeFiles = files.filter(({ shadowedBy }) => shadowedBy === undefined);
@@ -2025,7 +2035,7 @@ export function buildGuiSourceGraph(
   for (const key of additionalLocalisationKeys) referencedLocalisationKeys.add(key);
   const maximumCandidates = Math.min(
     GUI_GRAPH_MAX_NODES,
-    limits.maximumLocalisationCandidates ?? GUI_GRAPH_MAX_NODES,
+    options.maximumLocalisationCandidates ?? GUI_GRAPH_MAX_NODES,
   );
   if (!Number.isSafeInteger(maximumCandidates) || maximumCandidates < 1)
     throw new ServiceError(
@@ -2035,7 +2045,7 @@ export function buildGuiSourceGraph(
   let candidateCount = 0;
   const localisationCandidates = new Map<
     string,
-    Array<{ value: GuiLocalisationValue; fileNodeId: string }>
+    Array<{ entry: LocalisationEntry; document: LocalisationDocument; fileNodeId: string }>
   >();
   // The first candidate of a key is the one the game shows: higher load order first, and within
   // one root a file in a `replace` folder before the root's other files.
@@ -2046,7 +2056,11 @@ export function buildGuiSourceGraph(
         Number(inLocalisationReplaceFolder(left.file.relativePath)) ||
       compareCodeUnits(left.file.displayPath, right.file.displayPath),
   )) {
-    const document = parseLocalisation(file.bytes, file.displayPath);
+    let document = options.localisationDocuments?.get(file);
+    if (document === undefined) {
+      document = parseLocalisation(file.bytes, file.displayPath);
+      options.localisationDocuments?.set(file, document);
+    }
     if (
       providedIndex === undefined &&
       !sharedIndex.recordSourceCoverage(file, document.diagnostics)
@@ -2061,21 +2075,21 @@ export function buildGuiSourceGraph(
           'Localisation dependency inventory exceeds the fixed candidate ceiling',
           { maximumCandidates },
         );
-      const value: GuiLocalisationValue = {
-        key: entry.key,
-        language: entry.language,
-        value: entry.value,
-        sourcePath: file.displayPath,
-        location: locationFor(file.displayPath, document.lineIndex, entry.start, entry.end),
-      };
       const candidates = localisationCandidates.get(entry.key) ?? [];
-      candidates.push({ value, fileNodeId });
+      candidates.push({ entry, document, fileNodeId });
       localisationCandidates.set(entry.key, candidates);
     }
   }
   const pendingKeys = [...referencedLocalisationKeys];
   for (const key of pendingKeys) {
-    for (const { value, fileNodeId } of localisationCandidates.get(key) ?? []) {
+    for (const { entry, document, fileNodeId } of localisationCandidates.get(key) ?? []) {
+      const value: GuiLocalisationValue = {
+        key: entry.key,
+        language: entry.language,
+        value: entry.value,
+        sourcePath: document.path,
+        location: locationFor(document.path, document.lineIndex, entry.start, entry.end),
+      };
       addDomainEntry(localisation, value, 'localisation');
       const id = deterministicId('gui_loc', value);
       addNode(nodes, {

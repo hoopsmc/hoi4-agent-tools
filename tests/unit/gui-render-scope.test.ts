@@ -9,6 +9,7 @@ import { serverConfigurationSchema } from '../../src/hoi4_agent_tools/core/confi
 import { CoreEngine } from '../../src/hoi4_agent_tools/core/engine.js';
 import { renderStage } from '../../src/hoi4_agent_tools/core/render-progress.js';
 import type { ScannedFile } from '../../src/hoi4_agent_tools/core/scanner.js';
+import * as source from '../../src/hoi4_agent_tools/core/source/index.js';
 import { WorkspaceResolver } from '../../src/hoi4_agent_tools/core/workspace.js';
 import {
   buildGuiScene,
@@ -149,6 +150,8 @@ describe('bounded GUI render source selection', () => {
       'gfx/flags',
       'docs/assets',
       'common/scripted_guis',
+      'common/decisions',
+      'localisation/english',
     ])
       await mkdir(path.join(root, directory), { recursive: true });
     const texture = await sharp({
@@ -175,6 +178,11 @@ describe('bounded GUI render source selection', () => {
     await writeFile(path.join(root, 'gfx/test.png'), texture);
     await writeFile(path.join(root, 'gfx/flags/UNRELATED.png'), texture);
     await writeFile(path.join(root, 'docs/assets/missing.png'), texture);
+    await writeFile(path.join(root, 'common/decisions/incomplete.txt'), 'category = {');
+    await writeFile(
+      path.join(root, 'localisation/english/sample.yml'),
+      'l_english:\n KEY: "Label"\n',
+    );
     const engine = new CoreEngine(
       await WorkspaceResolver.create(
         serverConfigurationSchema.parse({
@@ -186,6 +194,8 @@ describe('bounded GUI render source selection', () => {
     );
     const index = vi.spyOn(engine, 'indexFiles');
     const scan = vi.spyOn(engine.scanner, 'scan');
+    const scripts = vi.spyOn(source, 'parseClausewitz');
+    const translations = vi.spyOn(source, 'parseLocalisation');
     const phases: string[] = [];
     const result = await new ScriptedGuiStudio(engine).lint({
       workspaceId: 'scope',
@@ -196,6 +206,15 @@ describe('bounded GUI render source selection', () => {
       },
     });
     expect(index).not.toHaveBeenCalled();
+    expect(
+      result.graph.diagnostics.some(({ location }) => location?.path.endsWith('/incomplete.txt')),
+    ).toBe(true);
+    expect(scripts.mock.calls.filter(([, file]) => file.endsWith('/incomplete.txt'))).toHaveLength(
+      1,
+    );
+    expect(translations.mock.calls.filter(([, file]) => file.endsWith('/sample.yml'))).toHaveLength(
+      1,
+    );
     expect(result.graph.sprites.some(({ name }) => name === 'GFX_colour_only')).toBe(true);
     expect(result.scene.elements.find(({ name }) => name === 'icon')?.sprite?.supported).toBe(true);
     expect(result.scene.elements.find(({ name }) => name === 'missing')?.sprite?.supported).toBe(
