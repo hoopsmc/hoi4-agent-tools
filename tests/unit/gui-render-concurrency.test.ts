@@ -51,12 +51,13 @@ function scanned(displayPath: string, content: string): ScannedFile {
 }
 
 describe('GUI render rasterization', () => {
-  it('derives every variant from the base raster one at a time', async () => {
+  it('renders the variants and one shared background for all labels one at a time', async () => {
     const files = [
       scanned(
         'interface/window.gui',
         `guiTypes = { containerWindowType = { name = "root" size = { width = 200 height = 120 }
-          instantTextBoxType = { name = "label" position = { x = 10 y = 10 } text = "Hello" font = "Arial" maxWidth = 100 maxHeight = 20 } } }`,
+          instantTextBoxType = { name = "label" position = { x = 10 y = 10 } text = "Hello" font = "Arial" maxWidth = 100 maxHeight = 20 }
+          instantTextBoxType = { name = "other" position = { x = 10 y = 40 } text = "World" font = "Arial" maxWidth = 100 maxHeight = 20 } } }`,
       ),
     ];
     const scene = await buildGuiScene(
@@ -72,8 +73,14 @@ describe('GUI render rasterization', () => {
     expect(rendered.images.map(({ variant }) => variant)).toEqual(
       expect.arrayContaining(['full', 'cropped', 'annotated', 'click-regions']),
     );
-    // The base raster plus one derived raster per remaining variant, never overlapping.
-    expect(counters.total).toBe(rendered.images.length);
+    // Both labels use the same text-free raster, after all requested variants.
+    expect(rendered.layoutJson.match(/"backgroundSamples":/g)).toHaveLength(2);
+    expect(counters.total).toBe(rendered.images.length + 1);
+    expect(counters.peak).toBe(1);
+    counters.total = 0;
+    const gallery = await renderGuiScene(scene, ['full']);
+    expect(gallery.layoutJson).not.toContain('backgroundSamples');
+    expect(counters.total).toBe(1);
     expect(counters.peak).toBe(1);
   });
 });
