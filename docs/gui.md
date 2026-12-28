@@ -19,6 +19,8 @@ Progress reports scanning, graph construction, selected asset loading, layout an
 
 Nested `$KEY$` localisation references resolve across files. Scenario values can supply runtime tokens; cycles, more than 16 nested substitutions, and missing values remain unresolved. Animated sprites use `animationTimeSeconds` (and `visibleTimeSeconds` for play-on-show timing); each PNG is a deterministic frame at that time, not an animation.
 
+If a render would exceed the artifact batch limit, `hoi4.gui_render` omits the largest SVGs first. The `GUI_SVG_OMITTED` warning in the result and validation report lists their names in `details.omitted`. The PNGs and layout stay available. If those and the other required files still exceed the limit, the entire batch fails without saving a partial result.
+
 ## Preview immediate tooltip text
 
 An explicit tooltip request uses a visible element's `pdx_tooltip` localisation key. Supply `tooltip.target` with its inspected instance ID or a unique element name, plus viewport `x`, `y`, `width` and `padding` values.

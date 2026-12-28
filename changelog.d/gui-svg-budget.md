@@ -1,0 +1,1 @@
+- `hoi4.gui_render` keeps the PNGs and layout when the SVGs would put a large window over the artifact byte limit. The result names the SVGs it left out (#250).

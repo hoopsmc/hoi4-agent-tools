@@ -422,6 +422,10 @@ function artifactContentByteLength(content: Uint8Array | string): number {
   return typeof content === 'string' ? Buffer.byteLength(content, 'utf8') : content.byteLength;
 }
 
+function logicalBatchByteLimit(configuredBytes: number): number {
+  return Math.min(configuredBytes, artifactLogicalBatchMaxBytes);
+}
+
 async function preflightArtifactBatch(
   writes: readonly ArtifactWrite[],
   limits: { maxBytes: number; maxEntries: number; maxSingleBytes: number; chunked: boolean },
@@ -484,7 +488,7 @@ async function preflightArtifactBatch(
       signal?.throwIfAborted();
     }
   }
-  const preparationCeiling = Math.min(maxBytes, artifactLogicalBatchMaxBytes);
+  const preparationCeiling = logicalBatchByteLimit(maxBytes);
   if (totalBytes > preparationCeiling) {
     const fixedCeilingApplies = artifactLogicalBatchMaxBytes <= maxBytes;
     const largest = writes
@@ -1028,6 +1032,11 @@ export class ArtifactStore {
     private readonly maxSingleBytes = 134_217_728,
     private readonly retention?: ArtifactRetention,
   ) {}
+
+  /** Logical content bytes before chunking. Admission still checks storage and entry limits. */
+  public get batchByteLimit(): number {
+    return logicalBatchByteLimit(this.maxBytes);
+  }
 
   private async pruneForAdmission(
     workspace: ResolvedWorkspace,

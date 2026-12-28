@@ -49,16 +49,15 @@ export type GuiRewriteRecipe = z.infer<typeof guiRewriteRecipeSchema>;
 const INLINE_DIAGNOSTIC_LIMIT = 100;
 
 /**
- * Inline results carry a bounded diagnostic list. When it overflows, errors and blockers keep
- * their places ahead of warnings so a flood of low-severity findings cannot hide a defect.
+ * Keep errors, blockers and the list of missing files visible even on a crowded window.
  */
 export function inlineDiagnostics(diagnostics: readonly Diagnostic[]): Diagnostic[] {
   if (diagnostics.length <= INLINE_DIAGNOSTIC_LIMIT) return [...diagnostics];
-  const hard = (diagnostic: Diagnostic): boolean =>
-    diagnostic.severity === 'error' || diagnostic.severity === 'blocker';
+  const priority = ({ severity, code }: Diagnostic): boolean =>
+    severity === 'error' || severity === 'blocker' || code === 'GUI_SVG_OMITTED';
   return [
-    ...diagnostics.filter(hard),
-    ...diagnostics.filter((diagnostic) => !hard(diagnostic)),
+    ...diagnostics.filter(priority),
+    ...diagnostics.filter((diagnostic) => !priority(diagnostic)),
   ].slice(0, INLINE_DIAGNOSTIC_LIMIT);
 }
 
