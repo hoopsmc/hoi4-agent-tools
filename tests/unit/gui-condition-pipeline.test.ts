@@ -6,6 +6,8 @@ import { ArtifactStore } from '../../src/hoi4_agent_tools/core/artifacts.js';
 import { sha256Bytes } from '../../src/hoi4_agent_tools/core/canonical.js';
 import { serverConfigurationSchema } from '../../src/hoi4_agent_tools/core/configuration.js';
 import { CoreEngine } from '../../src/hoi4_agent_tools/core/engine.js';
+import { toolResult } from '../../src/hoi4_agent_tools/core/operation-result.js';
+import { emptyServiceResult } from '../../src/hoi4_agent_tools/core/result.js';
 import { sourceDocuments } from '../../src/hoi4_agent_tools/core/source/cache.js';
 import { WorkspaceResolver } from '../../src/hoi4_agent_tools/core/workspace.js';
 import { ScriptedGuiStudio, renderGuiScene } from '../../src/hoi4_agent_tools/gui/index.js';
@@ -110,7 +112,18 @@ describe('generated scenario to production GUI render', () => {
         message: 'Missing sprite',
       })),
     );
-    expect(inlineDiagnostics(crowded)).toContain(warning);
+    const point = { line: 1, column: 1, offset: 0 };
+    const result = emptyServiceResult('sample', {});
+    result.diagnostics = inlineDiagnostics(crowded).map((diagnostic) =>
+      diagnostic === warning
+        ? diagnostic
+        : { ...diagnostic, location: { path: 'mod:interface/test.gui', start: point, end: point } },
+    );
+    expect(toolResult(result).structuredContent).toMatchObject({
+      diagnostics: expect.arrayContaining([
+        expect.objectContaining({ code: 'GUI_SVG_OMITTED', details: warning!.details }),
+      ]),
+    });
     const report = limited.artifacts.find(({ name }) => name.endsWith('-validation.json'))!;
     expect(await readFile(report.path, 'utf8')).toContain('GUI_SVG_OMITTED');
     await expect(
