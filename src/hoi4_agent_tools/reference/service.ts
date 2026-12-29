@@ -21,6 +21,7 @@ import {
   type referenceContextToolDataSchema,
 } from '../schemas/reference.js';
 import {
+  disappearedDuringScan,
   prepareSource,
   verifySource,
   readBoundedFile,
@@ -730,7 +731,10 @@ export class ReferenceService {
           signal?.throwIfAborted();
           for (const entry of prepared) {
             if (entry.status !== 'rejected') continue;
-            if (entry.reason instanceof ServiceError && entry.reason.code === 'SCAN_ROOT_ESCAPE') {
+            if (
+              disappearedDuringScan(entry.reason) ||
+              (entry.reason instanceof ServiceError && entry.reason.code === 'SCAN_ROOT_ESCAPE')
+            ) {
               skipped++;
               continue;
             }
@@ -774,14 +778,16 @@ export class ReferenceService {
             }),
           );
           signal?.throwIfAborted();
-          const failed = reads.find((entry) => entry.status === 'rejected');
-          if (failed?.status === 'rejected')
-            throw new ServiceError(
-              'REFERENCE_SOURCE_CHANGED',
-              'Reference changed while it was being read; retry the request',
-            );
           for (const [index, read] of reads.entries()) {
-            if (read.status !== 'fulfilled') continue;
+            if (read.status === 'rejected') {
+              if (!disappearedDuringScan(read.reason))
+                throw new ServiceError(
+                  'REFERENCE_SOURCE_CHANGED',
+                  'Reference changed while it was being read; retry the request',
+                );
+              skipped++;
+              continue;
+            }
             const source = admittedSources[index]!;
             const canonical = source.canonicalPath;
             const key = keyOf(source);
