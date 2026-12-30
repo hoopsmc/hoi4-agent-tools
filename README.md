@@ -46,7 +46,7 @@ Use [HOI4 Agentic Setup](#quick-start) to connect Agent Tools to your coding cli
 
 1. [Download desktop Setup](https://hoi4factory.app/downloads) for Windows, Apple silicon Macs or Linux x64. If you use the [browser edition](https://hoi4factory.app/setup/), export your project and follow the [manual installation steps](#manual-install).
 2. Create a mod or import an existing one, and pick your coding client. Setup installs Agent Tools, registers it with the client and keeps it updated, together with the rest of the kit.
-3. Open the mod in your coding client and describe what you want to build or fix.
+3. Open the mod in your coding client.
 
 <p align="center">
   <a href="https://discord.gg/rAXesGcT2t"><img src="https://hoi4factory.app/img/workshop/cards/discord.gif" width="100%" alt="Join the HOI4 Factory Discord"></a>
@@ -75,8 +75,8 @@ Agent Tools is an MCP server: a program your AI coding agent starts and calls fo
    As printed, the entry lists the 13 core tools (documentation, script checks, localisation and skills). Add only the profile your work needs, because every listed tool costs context on every turn. For the world map, add `"env": { "HOI4_AGENT_TOOLS_PROFILES": "core,map" }` to the JSON server entry, or `HOI4_AGENT_TOOLS_PROFILES = "core,map"` inside the Codex `env` table. For the focus, event, GUI, technology and decision editors, use `core,advanced`. Use `all` only in a client that loads tool definitions on demand, such as Claude Code with tool search, because `all` lists the definition of every tool ([tool profiles](docs/setup.md#choose-tool-profiles)).
 
 4. Open your mod folder as the agent's workspace.
-5. Check that it works: ask the agent to run `hoi4.mod_health` on your mod. It checks the whole mod in up to a minute and lists the problems that matter most, each with its fix. If the tool is missing, restart the client so it reads the new configuration.
-6. Tell the agent what you want to build or fix.
+
+The `hoi4.mod_health` tool checks the whole mod in up to a minute and lists the most important problems with a fix for each. If the tool is missing, restart the client so it reads the new configuration.
 
 The [setup guide](docs/setup.md) covers several mods, explicit game paths, local wiki snapshots and troubleshooting with `--discover` and `--diagnose`.
 
