@@ -17,21 +17,23 @@
   <a href="https://nodejs.org/"><img alt="Node.js" src="https://img.shields.io/node/v/hoi4-agent-tools"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/npm/l/hoi4-agent-tools"></a>
   <a href="https://github.com/hoopsmc/hoi4-agent-tools/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/hoopsmc/hoi4-agent-tools?label=Release&logo=github&color=2ea44f"></a>
+  <a href="https://discord.gg/rAXesGcT2t"><img alt="Discord" src="https://img.shields.io/badge/Discord-Join%20Community-7289da?logo=discord&logoColor=white"></a>
   <a href="https://www.youtube.com/@ChaosRedux"><img alt="YouTube" src="https://img.shields.io/badge/YouTube-Chaos%20Redux-ff0000?logo=youtube&logoColor=white"></a>
   <a href="https://ko-fi.com/hoopsmccann"><img alt="Ko-fi" src="https://img.shields.io/badge/Ko--fi-Support%20the%20Project-ff5e5b?logo=kofi&logoColor=white"></a>
+  <a href="https://github.com/hoopsmc/hoi4-agent-tools/issues"><img alt="Issues" src="https://img.shields.io/badge/Bugs%20%26%20Ideas-Issues-24292f?logo=github&logoColor=white"></a>
 </p>
 
 <p align="center">
   <a href="https://hoi4factory.app/wiki/tools/agent-tools">Agent Tools wiki</a> ·
-  <a href="#hoi4-factory-tools">Tools</a> ·
+  <a href="#hoi4-factory-tools">Compare tools</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="https://www.npmjs.com/package/hoi4-agent-tools">npm</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
-  <a href="SECURITY.md">Security</a> ·
-  <a href="https://github.com/hoopsmc/hoi4-agent-tools/issues">Issues</a>
+  <a href="SECURITY.md">Security</a>
 </p>
 
-Use [HOI4 Agentic Setup](#quick-start) to connect Agent Tools to your coding client. Ask your agent to add a branch to a focus tree and check its prerequisites, or [draw a coastline from a reference image](docs/map.md). You can inspect both previews before starting the game.
+Use [HOI4 Agentic Setup](#quick-start) to connect Agent Tools to your coding client. Your agent can add a branch to a focus tree and check its prerequisites, or [draw a coastline from a reference image](docs/map.md). Both previews come from mod files. You can inspect the Harbor Republic’s new focuses and the island’s coastline before starting the game.
 
 <p align="center">
   <a href="https://hoi4factory.app/blog/hoi4-agent-tools/loop-tree.mp4"><img width="38%" src="https://hoi4factory.app/img/workshop/focus-tree.gif" alt="The Harbor Republic focus tree grows a branch at a time"></a>
