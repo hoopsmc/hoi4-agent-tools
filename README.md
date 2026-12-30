@@ -17,29 +17,26 @@
   <a href="https://nodejs.org/"><img alt="Node.js" src="https://img.shields.io/node/v/hoi4-agent-tools"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/npm/l/hoi4-agent-tools"></a>
   <a href="https://github.com/hoopsmc/hoi4-agent-tools/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/hoopsmc/hoi4-agent-tools?label=Release&logo=github&color=2ea44f"></a>
-  <a href="https://discord.gg/rAXesGcT2t"><img alt="Discord" src="https://img.shields.io/badge/Discord-Join%20Community-7289da?logo=discord&logoColor=white"></a>
   <a href="https://www.youtube.com/@ChaosRedux"><img alt="YouTube" src="https://img.shields.io/badge/YouTube-Chaos%20Redux-ff0000?logo=youtube&logoColor=white"></a>
   <a href="https://ko-fi.com/hoopsmccann"><img alt="Ko-fi" src="https://img.shields.io/badge/Ko--fi-Support%20the%20Project-ff5e5b?logo=kofi&logoColor=white"></a>
-  <a href="https://github.com/hoopsmc/hoi4-agent-tools/issues"><img alt="Issues" src="https://img.shields.io/badge/Bugs%20%26%20Ideas-Issues-24292f?logo=github&logoColor=white"></a>
 </p>
 
 <p align="center">
   <a href="https://hoi4factory.app/wiki/tools/agent-tools">Agent Tools wiki</a> ·
+  <a href="#hoi4-factory-tools">Tools</a> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="https://www.npmjs.com/package/hoi4-agent-tools">npm</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
-  <a href="SECURITY.md">Security</a>
+  <a href="SECURITY.md">Security</a> ·
+  <a href="https://github.com/hoopsmc/hoi4-agent-tools/issues">Issues</a>
 </p>
+
+Use [HOI4 Agentic Setup](#quick-start) to connect Agent Tools to your coding client. Ask your agent to add a branch to a focus tree and check its prerequisites, or [draw a coastline from a reference image](docs/map.md). You can inspect both previews before starting the game.
 
 <p align="center">
   <a href="https://hoi4factory.app/blog/hoi4-agent-tools/loop-tree.mp4"><img width="38%" src="https://hoi4factory.app/img/workshop/focus-tree.gif" alt="The Harbor Republic focus tree grows a branch at a time"></a>
   <a href="https://hoi4factory.app/blog/hoi4-agent-tools/loop-map.mp4"><img width="60%" src="https://hoi4factory.app/img/workshop/map.gif" alt="A new island appears off the coast in a preview of the map files"></a>
 </p>
-
-[Build a focus tree](https://hoi4factory.app/blog/hoi4-agent-tools/loop-tree.mp4) · [Add an island](https://hoi4factory.app/blog/hoi4-agent-tools/loop-map.mp4) · [Watch the demo](https://www.youtube.com/watch?v=Dd36E_NK4rQ)
-
-Both previews come from mod files. Your agent can check prerequisites as the Harbor Republic gains new focuses or inspect the coastline before opening the game. The [map guide](docs/map.md) also covers building a world from a reference image.
 
 ## Quick start
 
@@ -48,6 +45,10 @@ Both previews come from mod files. Your agent can check prerequisites as the Har
 1. [Download desktop Setup](https://hoi4factory.app/downloads) for Windows, Apple silicon Macs or Linux x64. If you use the [browser edition](https://hoi4factory.app/setup/), export your project and follow the [manual installation steps](#manual-install).
 2. Create a mod or import an existing one, and pick your coding client. Setup installs Agent Tools, registers it with the client and keeps it updated, together with the rest of the kit.
 3. Open the mod in your coding client and describe what you want to build or fix.
+
+<p align="center">
+  <a href="https://discord.gg/rAXesGcT2t"><img src="https://hoi4factory.app/img/workshop/cards/discord.gif" width="100%" alt="Join the HOI4 Factory Discord"></a>
+</p>
 
 ### Manual install
 
@@ -79,6 +80,10 @@ The [setup guide](docs/setup.md) covers several mods, explicit game paths, local
 
 ## Examples
 
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=Dd36E_NK4rQ"><img src="https://raw.githubusercontent.com/hoopsmc/hoi4-agent-tools/main/docs/images/agent-tools-demo-thumbnail.png" alt="Watch the HOI4 Agent Tools demo"></a>
+</p>
+
 [![A large focus tree rendered from mod source](docs/images/comparisons/holy-realm-mcp.png)](docs/images/comparisons/holy-realm-mcp.png)
 
 Each pair shows a capture from the game next to the server's preview of the same source. Focus trees are drawn in the game's own look: its sprites, textures, bitmap font and focus screen.
@@ -89,9 +94,12 @@ Each pair shows a capture from the game next to the server's preview of the same
 | [![Infantry technology folder in game](docs/images/comparisons/infantry-ingame.png)](docs/images/comparisons/infantry-ingame.png)      | [![Infantry technology folder preview](docs/images/comparisons/infantry-mcp.png)](docs/images/comparisons/infantry-mcp.png)      |
 | [![Video options in game](docs/images/comparisons/gui/options-video-ingame.png)](docs/images/comparisons/gui/options-video-ingame.png) | [![Video options preview](docs/images/comparisons/gui/options-video-mcp.png)](docs/images/comparisons/gui/options-video-mcp.png) |
 
-![ZIN terrain in the running game](https://hoi4factory.app/img/workshop/zin-map.gif)
+<p align="center">
+  <img src="https://hoi4factory.app/img/workshop/zin-map.gif" width="58%" alt="Terrain and borders on the ZIN map">
+  <img src="https://hoi4factory.app/img/workshop/zin-tree.gif" width="40%" alt="A focus tree in ZIN">
+</p>
 
-_ZIN in Hearts of Iron IV._ This in-game view shows the terrain and borders at map scale. The [ZIN article](https://hoi4factory.app/blog/how-zin-is-built/) follows the map from its source files into the game.
+The [ZIN article](https://hoi4factory.app/blog/how-zin-is-built/) follows the map from its source files into the game. The two clips show the terrain and borders alongside a focus tree.
 
 See more in the [examples gallery](docs/examples.md).
 
