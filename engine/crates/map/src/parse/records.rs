@@ -1010,7 +1010,7 @@ mod tests {
     #[test]
     fn counts_extra_slots_inside_conditions_in_history() {
         let source: &[u8] = b"state = { history = { if = { limit = { always = yes } add_extra_state_shared_building_slots = 1 } else_if = { add_extra_state_shared_building_slots = 2 } else = { add_extra_state_shared_building_slots = 4 } } }";
-        assert_eq!(script::with_script(source, "mod:history/states/1.txt", |s| extra_shared_slots(s)).unwrap(), 7.0);
+        assert_eq!(script::with_script(source, "mod:history/states/1.txt", extra_shared_slots), 7.0);
     }
 
     #[test]

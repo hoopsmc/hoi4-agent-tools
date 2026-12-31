@@ -156,6 +156,25 @@ export interface MapRewritePlanResult extends MapPlanResult, StoredMapDiff {
 export const MAP_BASELINE_REMEDY =
   'Call a full hoi4.map_inspect (no lookupOnly), then pass its baselineFingerprint to hoi4.map_rewrite as baselineFingerprint; pre-existing errors outside the write then stop blocking it';
 
+/** Findings of an existing map only (`validateIdTables`, `validateBuildingSlots`). */
+const EXISTING_MAP_CODES: ReadonlySet<string> = new Set([
+  'MAP_STATE_ID_GAP',
+  'MAP_STRATEGIC_REGION_ID_GAP',
+  'MAP_STATE_BUILDING_SLOTS_EXCEEDED',
+]);
+
+/** The validation result of a list of findings. */
+function judged(diagnostics: Diagnostic[]): MapValidationResult {
+  const checks = mapValidationChecks(diagnostics);
+  return {
+    diagnostics,
+    checks,
+    passed:
+      checks.every(({ passed }) => passed) &&
+      !diagnostics.some(({ severity }) => severity === 'error' || severity === 'blocker'),
+  };
+}
+
 /** Names the way out of a write whose stated baseline no longer matches the source. */
 export const MAP_BASELINE_STALE_REMEDY =
   'The baselineFingerprint does not match the current map source (the source changed since it was taken, or it came from another map), so no pre-existing finding was set aside; call a full hoi4.map_inspect (no lookupOnly) again and pass its new baselineFingerprint';
@@ -1329,18 +1348,23 @@ export class AgentNudger {
         accepted = undefined;
       }
     }
-    if (accepted === undefined || accepted.size === 0)
-      return {
-        validation: (await this.validate(workspaceId, principal, signal)).validation,
-        accepted: 0,
-      };
+    // The plan was validated against its baseline and reported these itself, so an existing gap
+    // must not fail the write.
+    const written = (diagnostics: readonly Diagnostic[]) =>
+      diagnostics.filter(({ code }) => !EXISTING_MAP_CODES.has(code));
+    if (accepted === undefined || accepted.size === 0) {
+      const { validation } = await this.validate(workspaceId, principal, signal);
+      const diagnostics = written(validation.diagnostics);
+      if (diagnostics.length === validation.diagnostics.length) return { validation, accepted: 0 };
+      return { validation: judged(diagnostics), accepted: 0 };
+    }
     const snapshot = await this.scan(workspaceId, principal, signal);
     const raw = await validateMapAsync(snapshot.index, {
       diagnosticLimit: MAP_BASELINE_DIAGNOSTIC_LIMIT,
       ...(signal === undefined ? {} : { signal }),
     });
     let count = 0;
-    const diagnostics = raw.diagnostics.map((diagnostic): Diagnostic => {
+    const diagnostics = written(raw.diagnostics).map((diagnostic): Diagnostic => {
       if (
         (diagnostic.severity !== 'error' && diagnostic.severity !== 'blocker') ||
         !accepted.has(diagnosticFingerprint(diagnostic))
@@ -1357,17 +1381,7 @@ export class AgentNudger {
         },
       };
     });
-    const checks = mapValidationChecks(diagnostics);
-    return {
-      validation: {
-        diagnostics,
-        checks,
-        passed:
-          checks.every(({ passed }) => passed) &&
-          !diagnostics.some(({ severity }) => severity === 'error' || severity === 'blocker'),
-      },
-      accepted: count,
-    };
+    return { validation: judged(diagnostics), accepted: count };
   }
 
   async validate(
