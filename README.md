@@ -40,6 +40,14 @@ Use [HOI4 Agentic Setup](#quick-start) to connect Agent Tools to your coding cli
   <a href="https://hoi4factory.app/blog/hoi4-agent-tools/loop-map.mp4"><img width="60%" src="https://hoi4factory.app/img/workshop/map.gif" alt="A new island appears off the coast in a preview of the map files"></a>
 </p>
 
+Checked against HOI4 1.20.3.
+
+> **What gets written where**
+>
+> - **Your mod:** a write tool changes its files when it applies an edit. A hand-written configuration without `workspaceStorageRoot` also keeps renders and rewrite journals in `.hoi4-agent/` inside the mod.
+> - **Your user folder** (`%LOCALAPPDATA%\hoi4-agent-tools`, or `~/.local/share` and `~/.local/state`): renders, rewrite journals, job records and the documentation you fetch.
+> - **Client and game:** `hoi4-agent-tools-setup` writes only the configuration you ask for with `--init` and the documentation you fetch. It never edits your coding client's settings, and nothing writes into the game folder.
+
 ## Quick start
 
 ### Recommended: HOI4 Agentic Setup
@@ -111,7 +119,7 @@ The server gives your agent previews, documentation, script analysis and editing
 The agent combines them with its file editor to build events and decisions, repair scripts and adjust AI weights.
 The [tool reference](docs/tools.md) lists exact names, arguments and results for integrations.
 
-A session lists the core tools by default: documentation search, source lookup, script validation, the error log, the mod health check and localisation. They fit in about 8,000 tokens of the agent's context. Set `HOI4_AGENT_TOOLS_PROFILES` to `core,map`, `core,advanced` or `all` in the client's server entry for the world map tools or the focus, GUI, event, technology and probability editors ([tool profiles](docs/setup.md#choose-tool-profiles)).
+A session lists the core tools by default: documentation search, source lookup, script validation, the error log, the mod health check and localisation. Their names, descriptions and input schemas, with the server instructions, are about 14.8 KB in version 4.25.0, roughly 3,700 tokens of the agent's context at four bytes per token. Set `HOI4_AGENT_TOOLS_PROFILES` to `core,map`, `core,advanced` or `all` in the client's server entry for the world map tools or the focus, GUI, event, technology and probability editors ([tool profiles](docs/setup.md#choose-tool-profiles)).
 
 ## FAQ
 
