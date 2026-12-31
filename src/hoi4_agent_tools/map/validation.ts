@@ -769,7 +769,7 @@ function extraSharedSlots(block: BlockNode): number {
   for (const entry of block.entries) {
     if (entry.type !== 'assignment') continue;
     if (entry.value.type === 'block') {
-      if (entry.key.value === 'history' || /^\d+\.\d+\.\d+/u.test(entry.key.value))
+      if (/^(?:history|if|else_if|else|\d+\.\d+\.\d+.*)$/u.test(entry.key.value))
         total += extraSharedSlots(entry.value);
     } else if (entry.key.value === EXTRA_SLOTS) {
       total += Number(entry.value.value) || 0;
@@ -788,6 +788,8 @@ function validateIdTables(
   options: MapValidationOptions,
 ): void {
   if (options.baseline !== undefined) return;
+  // A submod scanned without the game holds only some of the ids.
+  if (!index.sourceFiles.some(({ rootKind }) => rootKind === 'game')) return;
   const tables = [
     ['MAP_STATE_ID_GAP', 'error', 'State', index.states],
     ['MAP_STRATEGIC_REGION_ID_GAP', 'warning', 'Strategic region', index.regions],

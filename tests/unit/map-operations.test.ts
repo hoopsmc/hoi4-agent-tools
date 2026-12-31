@@ -1243,10 +1243,23 @@ describe('Agent Nudger map model and operations', () => {
     };
     const found = async (overrides: Record<string, string | null>) => {
       const { snapshot } = await setup({ ...rules, ...overrides });
-      return validateMap(snapshot.index).diagnostics.filter(({ code }) => codes.includes(code));
+      // The id gap check needs the game among the scanned roots.
+      const game = scannedState('common/game.txt', 1, 0, 'game');
+      const index = MapWorkspaceIndex.build([...snapshot.index.sourceFiles, game]);
+      return validateMap(index).diagnostics.filter(({ code }) => codes.includes(code));
     };
 
     expect(await found({})).toEqual([]);
+    // Without the game, as in a submod alone, a missing id is not an error.
+    const submod = await setup({ ...rules, 'history/states/2-TWO.txt': state(5, 2) });
+    expect(validateMap(submod.snapshot.index).diagnostics.map(({ code }) => code)).not.toContain(
+      'MAP_STATE_ID_GAP',
+    );
+    const conditional = state(2, 1).replace(
+      'owner = BBB',
+      'owner = BBB if = { limit = { always = yes } add_extra_state_shared_building_slots = 1 }',
+    );
+    expect(await found({ 'history/states/2-TWO.txt': conditional })).toEqual([]);
     expect(await found({ 'history/states/2-TWO.txt': state(2, 2) })).toEqual([]);
     expect(await found({ 'history/states/2-TWO.txt': state(2, 1) })).toMatchObject([
       {

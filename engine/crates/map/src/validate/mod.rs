@@ -547,6 +547,10 @@ fn validate_id_tables(index: &MapIndex, out: &mut Findings) {
     if out.options.baseline.is_some() {
         return;
     }
+    // A submod scanned without the game holds only some of the ids.
+    if !index.files.iter().any(|f| f.root_kind == hoi4_core::files::RootKind::Game) {
+        return;
+    }
     let states: Vec<i64> = index.states.iter().map(|s| s.id).collect();
     let regions: Vec<i64> = index.regions.iter().map(|r| r.id).collect();
     for (code, severity, label, ids) in

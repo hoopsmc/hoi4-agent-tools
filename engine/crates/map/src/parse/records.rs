@@ -393,7 +393,7 @@ fn extra_slots_of(block: &Block) -> f64 {
     for entry in block.assignments() {
         let key = entry.key.value.as_ref();
         match &entry.value {
-            Node::Block(inner) if key == "history" || parse_map_date(key).is_some() => total += extra_slots_of(inner),
+            Node::Block(inner) if matches!(key, "history" | "if" | "else_if" | "else") || parse_map_date(key).is_some() => total += extra_slots_of(inner),
             Node::Scalar(scalar) if key == "add_extra_state_shared_building_slots" => total += parse_number(Some(&scalar.value)).unwrap_or(0.0),
             _ => {}
         }
@@ -1005,6 +1005,12 @@ mod tests {
         assert_eq!((definitions[1].id, definitions[1].color.key(), definitions[1].coastal, definitions[1].line), (1, "10,20,30".to_string(), true, 2));
         let codes: Vec<_> = diagnostics.iter().map(|d| d.code.as_str()).collect();
         assert_eq!(codes, ["MAP_DEFINITION_VALUE_INVALID", "MAP_DEFINITION_ROW_MALFORMED"]);
+    }
+
+    #[test]
+    fn counts_extra_slots_inside_conditions_in_history() {
+        let source: &[u8] = b"state = { history = { if = { limit = { always = yes } add_extra_state_shared_building_slots = 1 } else_if = { add_extra_state_shared_building_slots = 2 } else = { add_extra_state_shared_building_slots = 4 } } }";
+        assert_eq!(script::with_script(source, "mod:history/states/1.txt", |s| extra_shared_slots(s)).unwrap(), 7.0);
     }
 
     #[test]
