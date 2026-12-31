@@ -1,0 +1,1 @@
+- Keep scanning when another editor renames or deletes a file between listing and reading it. This prevents an unrelated file from interrupting script checks, GUI previews and reference searches (#428).
