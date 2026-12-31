@@ -1,1 +1,0 @@
-- Update `ws`, a development dependency, to 8.23.4, which clears four high advisories.

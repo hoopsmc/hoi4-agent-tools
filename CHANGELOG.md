@@ -2,6 +2,39 @@
 
 ## Unreleased
 
+## 4.26.0 - 2026-12-31
+
+- The docs pack is pinned to the modding kit's wiki with every page reviewed on HOI4 1.20.3: 61 pages, with original guidance for defines and without three stale or duplicate pages.
+- The GUI layout JSON reports the artwork colour under visible labels and the nearest scrolling container and track bounds for moving rows.
+- `hoi4.gui_render` no longer fails with `RENDER_AGGREGATE_BLOCKED` on large windows because of the label colour samples, which now have a render budget of their own. A sample that later artwork covers is left out, so an icon over a label is not reported as its background.
+- When `hoi4.gui_render` leaves SVGs out over the artifact byte limit, the warning message names them, so the names survive a shortened reply.
+- `hoi4.gui_render` keeps the PNGs and layout when the SVGs would put a large window over the artifact byte limit. The result names the SVGs it left out (#250).
+- `hoi4.gui_inspect` and `hoi4.gui_render` reuse parsed translations while loading one window. Looking up artwork no longer parses unrelated triggers, constants and decisions a second time. The final check still reports errors in those files (#429).
+- HOI4 Script Extender: the list of abilities no longer calls the extender single player. It says what holds in multiplayer: every player needs the same version of the extender and the same mods, this is new and not tested yet, and in 0.1.0 the effects pause in shared games.
+- `hoi4.map_inspect` reports a gap in the state ids (`MAP_STATE_ID_GAP`, an error) or the strategic region ids (`MAP_STRATEGIC_REGION_ID_GAP`, a warning) with the missing ids, and warns when a state builds more than its shared building slots hold (`MAP_STATE_BUILDING_SLOTS_EXCEEDED`).
+- Fix `add_landmass` turning a temperate island into desert with the default seed (#412). The island's moisture came from the world's noise, which is hundreds of pixels wide, so a small island took one value from it. The moisture now varies inside the island, and only `look: "arid"` gives desert.
+- Fix generated names such as "Northern The Narrows": the compass word now stands after a leading "The" (#267, this part only).
+- The README names the HOI4 version the tools were checked against and what gets written where, and corrects the context cost of the core tools.
+- `hoi4.gui_render` fills the slots the game binds to a country when `scenario.country.tag` names one: the flag, leader portrait and ideology icon of `countrydiplomacyview` and the leader portrait of `countrypoliticsview`. The leader is read from country history and `common/characters`, and `scenario.country.leaderPortrait` overrides it with a sprite name or texture path. A missing asset keeps the placeholder and reports `GUI_COUNTRY_ASSET_MISSING` (issue 397).
+- `hoi4.gui_render` fills a grid or list that the game populates at run time with N copies of its entry: a scenario row with `entryContainer` accepts `repeat: N` (issue 393).
+- `hoi4.gui_render` draws `pieChartType` elements, placed by the top centre of the circle as the game does, from `values["<element>.shares"]` or as an even placeholder split with `GUI_PIE_CHART_PLACEHOLDER` (issue 257).
+- `hoi4.gui_render` draws a plain sprite on a button at its frame size instead of stretching it to the button `size`, which stays the click area in the layout result; a `corneredTileSpriteType` still takes the size (issue 255).
+- `hoi4.gui_render` draws a sprite whose strip does not divide into whole frames, such as 175 px with two frames, with whole-pixel frames and the rounding stated as `sprite_frame_rounding`; for a sprite that is not animated the sheet size is now a warning, not an error (issue 247).
+- `hoi4.gui_render` places an element with `orientation = center_lower` or `center_upper` from the upper left, as the game does: it knows `center_down` and `center_up` only and treats any other name as `upper_left`. GUI helpers now write those two names for the aliases (issue 246).
+- The `hoi4.focus_render` game view draws the fallback text of a focus name that calls scripted localisation (the first `text` block without a trigger) and reports it as `FOCUS_TITLE_SCRIPTED_STATIC`; a call it cannot resolve is reported as `FOCUS_TITLE_SCRIPTED_UNRESOLVED` instead of being drawn silently (issue 251).
+- Focus import reads the `icon = { GFX_a = { <trigger> } GFX_b = yes }` form of a dynamic icon, so render, inspect and lint see every entry. Static views show the entry without a trigger, and `FOCUS_ICON_NO_DEFAULT` reports a focus that has none (issue 252).
+- Keep scanning when another editor renames or deletes a file between listing and reading it. This prevents an unrelated file from interrupting script checks, GUI previews and reference searches (#428).
+- A compact layout blocked by its work ceiling now states the ceiling, the work reached and the tree size, and names the route: compact one branch at a time with `compactFocusIds` (#330).
+- `FOCUS_LAYOUT_CONNECTOR_THROUGH_NODE` follows the connector the game draws (across under the parent, then down the child's column), so it no longer reports focuses that the line only passes beside (#253).
+- `hoi4.event_render` with a selector draws the chain as columns from caller to call, runs every connector through the gaps between cards so its arrow shows and no line leaves the picture, and counts only the left out part of the selected chain instead of every event of the game (#369).
+- The focus layout scorecard's fill row (S4) alone now gives `review` instead of `revise`, because prerequisites can force a tree's depth. With another row at `revise` or a hard defect the verdict is as before. Verdicts of sparse but otherwise clean trees can change (#254).
+- `HOI4_AGENT_JOB_WORKER_MAX_HEAP_MIB` sets the heap of job workers for one client and overrides `jobWorkerMaxHeapMiB`, so a server without a configuration file can lower or raise it (#356). The documentation now states the real default, a quarter of physical memory from 2,048 to 8,192 MiB.
+- A window with more elements than the hierarchy picture can hold no longer fails the whole `hoi4.gui_render`: the picture draws the rows that fit and states how many it left out, and the layout JSON still lists every element (#248).
+- A `REWRITE_STRUCTURE_LIMIT` refusal names the exceeded limit and its count in the message, also when the rewrite ran as a background job (#261).
+- `hoi4.tech_render` takes `relativePath`, a technology file or a folder of them such as `common/technologies/my_mod.txt`. A folder render with it reads technology definitions only from that path, so a mod's file renders without indexing every technology, unit and building of the game. The old selectors (`folderId`, `technologyId`, `categoryId`) work as before, and technologies defined outside the path show as unresolved.
+- The technology preview of a folder the interface files do not lay out (the analysis view) no longer clips its heading on a narrow canvas, no longer prints the debug label `GENERATED ANALYSIS LAYOUT` or the words `missing sprite`, and draws a placeholder icon, right-angle links and a framed tile instead. The icon status moves to the tile tooltip.
+- Update `ws`, a development dependency, to 8.23.4, which clears four high advisories.
+
 ## 4.25.0 - 2026-12-25
 
 - HOI4 Script Extender: the engine check, `hoi4.script_validate`, `hoi4.script_guard` and `hoi4.mod_health` know its on_actions, flags and triggers. They report unknown `hse_` names with the nearest right one, a use without its stub trigger or with a changed stub, a game-changing flag with no fallback, on_action scopes, flags that cancel each other and closed states or borders that nothing opens again. `hoi4.reference_search` and `hoi4.skill` (`script-extender`) say what the extender can do, from a list `npm run hse:abilities -- <abilities.json>` takes over. 16 of its 31 abilities have been seen in the game and 15 are tested without it only.

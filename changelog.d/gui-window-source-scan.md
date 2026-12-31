@@ -1,1 +1,0 @@
-- `hoi4.gui_inspect` and `hoi4.gui_render` reuse parsed translations while loading one window. Looking up artwork no longer parses unrelated triggers, constants and decisions a second time. The final check still reports errors in those files (#429).

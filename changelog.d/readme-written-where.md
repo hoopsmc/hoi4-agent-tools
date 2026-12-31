@@ -1,1 +1,0 @@
-- The README names the HOI4 version the tools were checked against and what gets written where, and corrects the context cost of the core tools.
