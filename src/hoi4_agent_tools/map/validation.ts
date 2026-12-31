@@ -6,6 +6,7 @@ import type { ValidationSummary } from '../core/result.js';
 import { validateAppearance } from './appearance-validation.js';
 import { validateCrossings } from './gameplay/crossing-validation.js';
 import { rgbKey } from './bmp.js';
+import type { BlockNode } from '../core/source/index.js';
 import type { EdgeMode } from './world-edge.js';
 import { MAP_PROVINCE_ENGINE_MAX_PIXELS } from './model.js';
 import type {
@@ -760,6 +761,80 @@ function* validateDefinitions(
   }
 }
 
+const EXTRA_SLOTS = 'add_extra_state_shared_building_slots';
+
+/** Every extra shared slot the state file adds, in its history and dated blocks. */
+function extraSharedSlots(block: BlockNode): number {
+  let total = 0;
+  for (const entry of block.entries) {
+    if (entry.type !== 'assignment') continue;
+    if (entry.value.type === 'block') {
+      if (/^(?:history|if|else_if|else|\d+\.\d+\.\d+.*)$/u.test(entry.key.value))
+        total += extraSharedSlots(entry.value);
+    } else if (entry.key.value === EXTRA_SLOTS) {
+      total += Number(entry.value.value) || 0;
+    }
+  }
+  return total;
+}
+
+/**
+ * Checks of an existing map only: a write reports the gaps it leaves itself. The game's executable
+ * carries "Missing State ID", and the base game has no gap in either table.
+ */
+function validateIdTables(
+  index: MapWorkspaceIndex,
+  diagnostics: Diagnostic[],
+  options: MapValidationOptions,
+): void {
+  if (options.baseline !== undefined) return;
+  // A submod scanned without the game holds only some of the ids.
+  if (!index.sourceFiles.some(({ rootKind }) => rootKind === 'game')) return;
+  const tables = [
+    ['MAP_STATE_ID_GAP', 'error', 'State', index.states],
+    ['MAP_STRATEGIC_REGION_ID_GAP', 'warning', 'Strategic region', index.regions],
+  ] as const;
+  for (const [code, severity, label, records] of tables) {
+    const { sample, total } = contiguousMissing(
+      records.map(({ id }) => id),
+      1,
+    );
+    if (total === 0) continue;
+    const named = sample.slice(0, 20).join(', ');
+    addDiagnostic(diagnostics, options, {
+      code,
+      severity,
+      category: 'map',
+      message: `${label} IDs must run from 1 to the highest; missing ${named}${total > 20 ? ` and ${total - 20} more` : ''}`,
+      details: { missing: sample, total },
+    });
+  }
+}
+
+/** State buildings that share slots, against the category's slots and the file's extra slots. */
+function validateBuildingSlots(
+  index: MapWorkspaceIndex,
+  state: StateRecord,
+  diagnostics: Diagnostic[],
+  options: MapValidationOptions,
+): void {
+  const category = index.stateCategorySlots.get(state.category);
+  if (options.baseline !== undefined || category === undefined) return;
+  let used = 0;
+  for (const [building, level] of state.stateBuildings)
+    if (index.buildingDefinitions.get(building)?.sharesSlots === true) used += level;
+  const slots = category + extraSharedSlots(state.block);
+  if (used <= slots) return;
+  addDiagnostic(diagnostics, options, {
+    code: 'MAP_STATE_BUILDING_SLOTS_EXCEEDED',
+    severity: 'warning',
+    category: 'map',
+    message: `State ${state.id} has ${used} building levels in shared slots but ${slots} slots from category ${state.category} and its extra slots, before technology and modifier bonuses`,
+    location: stateLocation(state),
+    details: { used, slots, category: state.category },
+  });
+}
+
 function* validateStatesAndRegions(
   index: MapWorkspaceIndex,
   diagnostics: Diagnostic[],
@@ -782,6 +857,7 @@ function* validateStatesAndRegions(
       details: { duplicateLocations: states.length - 1 },
     });
   }
+  validateIdTables(index, diagnostics, options);
   const stateMembership = new Map<number, StateRecord[]>();
   for (const [stateIndex, state] of index.states.entries()) {
     yield* cancellationCheckpoint(options.signal, stateIndex, 64);
@@ -861,6 +937,7 @@ function* validateStatesAndRegions(
         });
       }
     }
+    validateBuildingSlots(index, state, diagnostics, options);
   }
   for (const [definitionIndex, definition] of index.definitions.entries()) {
     yield* cancellationCheckpoint(options.signal, definitionIndex, 256);

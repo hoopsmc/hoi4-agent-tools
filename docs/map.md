@@ -298,6 +298,8 @@ Not covered yet: the ranges of a geography model are not read (ranges come from 
 Validation reads the active `common/terrain/*.txt` categories and `map/continent.txt` (or the continent file `default.map` names) along with the map files.
 A province whose terrain no category defines reports `MAP_TERRAIN_UNKNOWN`, and a land province with a continent number beyond the continents listed reports `MAP_CONTINENT_UNKNOWN`; continent IDs follow their order in the file.
 Seas and lakes must use a category with `is_water = yes` (`MAP_SEA_TERRAIN_INVALID`, `MAP_LAKE_TERRAIN_INVALID`), land provinces must not (`MAP_LAND_TERRAIN_WATER`), and a strategic region's `naval_terrain` must name a category with `naval_terrain = yes` (`MAP_REGION_NAVAL_TERRAIN_INVALID`).
+
+`hoi4.map_inspect` also checks three things a hand edit can break. `MAP_STATE_ID_GAP` is an error: state ids must run from 1 to the highest, and the game carries the message "Missing State ID". `MAP_STRATEGIC_REGION_ID_GAP` is a warning, because no load failure from it has been measured; the base game has no gap. Both name the missing ids, up to 100. `MAP_STATE_BUILDING_SLOTS_EXCEEDED` warns when a state file builds more levels in shared slots (`shares_slots` in `common/buildings`) than the `local_building_slots` of its category plus its `add_extra_state_shared_building_slots`. Technology and modifiers can add slots that this check does not count. A map write does not repeat these findings.
 When no terrain category file is available, seas and lakes are checked against the base game's `ocean` and `lakes` names instead, and unknown terrain is not reported.
 
 The engine stops reading `adjacencies.csv` at its first `-1` row.

@@ -31,6 +31,14 @@ Use [HOI4 Agentic Setup](#quick-start) to connect Agent Tools to your coding cli
   <a href="https://hoi4factory.app/blog/hoi4-agent-tools/loop-map.mp4"><img width="60%" src="https://hoi4factory.app/img/workshop/map.gif" alt="A new island appears off the coast in a preview of the map files"></a>
 </p>
 
+Checked against HOI4 1.20.3.
+
+> **What gets written where**
+>
+> - **Your mod:** a write tool changes its files when it applies an edit. A hand-written configuration without `workspaceStorageRoot` also keeps renders and rewrite journals in `.hoi4-agent/` inside the mod.
+> - **Your user folder** (`%LOCALAPPDATA%\hoi4-agent-tools`, or `~/.local/share` and `~/.local/state`): renders, rewrite journals, job records and the documentation you fetch. The configuration file lies in `%APPDATA%\hoi4-agent-tools` or `~/.config/hoi4-agent-tools`.
+> - **Client and game:** `hoi4-agent-tools-setup` writes the configuration and its storage folder (`--init`), the documentation you fetch (`--fetch-docs`), and with `--diagnose` the same state and storage folders the server creates. It never edits your coding client's settings, and nothing writes into the game folder.
+
 ## Quick start
 
 ### Recommended: HOI4 Agentic Setup
@@ -98,7 +106,7 @@ The server gives your agent previews, documentation, script analysis and editing
 The agent combines them with its file editor to build events and decisions, repair scripts and adjust AI weights.
 The [tool reference](docs/tools.md) lists exact names, arguments and results for integrations.
 
-A session lists the core tools by default: documentation search, source lookup, script validation, the error log, the mod health check and localisation. They fit in about 8,000 tokens of the agent's context. Set `HOI4_AGENT_TOOLS_PROFILES` to `core,map`, `core,advanced` or `all` in the client's server entry for the world map tools or the focus, GUI, event, technology and probability editors ([tool profiles](docs/setup.md#choose-tool-profiles)).
+A session lists the core tools by default: documentation search, source lookup, script validation, the error log, the mod health check and localisation. Their names, descriptions and input schemas, with the server instructions, are about 14.8 KB in version 4.25.0, roughly 3,700 tokens of the agent's context at four bytes per token. Set `HOI4_AGENT_TOOLS_PROFILES` to `core,map`, `core,advanced` or `all` in the client's server entry for the world map tools or the focus, GUI, event, technology and probability editors ([tool profiles](docs/setup.md#choose-tool-profiles)).
 
 ## FAQ
 
@@ -117,18 +125,18 @@ See the [configuration reference](docs/configuration.md) and the [HTTP guide](do
 
 The wiki has a guide to [this tool](https://hoi4factory.app/wiki/tools/agent-tools) and to [all the others](https://hoi4factory.app/wiki/tools). To help with this one, read [how to contribute](CONTRIBUTING.md).
 
-| Tool                                                                            | What it does                                                             | How to get it                                                                                            |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| [HOI4 Agentic Setup](https://github.com/hoopsmc/HOI4-Mod-Setup)                 | Creates a mod or updates an existing project.                            | [Desktop app](https://hoi4factory.app/downloads) or [browser ZIP export](https://hoi4factory.app/setup/) |
-| [Agentic HOI4 Modding](https://github.com/hoopsmc/Agentic-HOI4-Modding)         | Gives a coding agent HOI4 skills, specialist agents and an offline wiki. | [Desktop](https://hoi4factory.app/downloads) or [browser Setup](https://hoi4factory.app/setup/)          |
-| [HOI4 Agent Tools](https://github.com/hoopsmc/hoi4-agent-tools)                 | Checks scripts and previews focus trees, maps and interfaces.            | [Desktop Setup](https://hoi4factory.app/downloads)                                                       |
-| [HOI4 Imagegen](https://github.com/hoopsmc/hoi4-imagegen-mcp)                   | Makes icons, flags and event art in game formats.                        | [Desktop Setup](https://hoi4factory.app/downloads)                                                       |
-| [HOI4 Portraits for ComfyUI](https://github.com/hoopsmc/comfyui-hoi4-portraits) | Turns reference photos into painted leader portraits.                    | [Desktop Setup](https://hoi4factory.app/downloads) with ComfyUI or RunPod                                |
-| [HOI4 Blender Tools](https://github.com/hoopsmc/hoi4-blender-tools)             | Imports, checks and exports models and animations.                       | [Desktop Setup](https://hoi4factory.app/downloads)’s 3D workflow or separate add-on                      |
-| [HOI4 Live Tools](https://github.com/hoopsmc/HOI4-Live-Tools)                   | Lets an agent playtest a mod in the running game.                        | [Desktop Setup](https://hoi4factory.app/downloads) on Windows and macOS. Separate Linux reader           |
-| [HOI4 Script Extender](https://github.com/hoopsmc/hoi4-script-extender)         | Lets scripts react to battles and change terrain.                        | [Downloads and supported platforms](https://github.com/hoopsmc/hoi4-script-extender/releases/latest)     |
-| [HOI4 Engine Accelerator](https://github.com/hoopsmc/hoi4-engine-accelerator)   | Explores faster simulation for playtests.                                | Experimental, no release yet                                                                             |
-| [ChaosX Bot](https://github.com/hoopsmc/chaosx-discord-bot)                     | Answers questions about Chaos Redux and Factory tools in Discord.        | Separate Discord bot                                                                                     |
+| Tool                                                                            | What it does                                                                                                                                         | How to get it                                                                                            |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| [HOI4 Agentic Setup](https://github.com/hoopsmc/HOI4-Mod-Setup)                 | Prepares a new or existing mod for AI agents, installs the tools and keeps them updated.                                                             | [Desktop app](https://hoi4factory.app/downloads) or [browser ZIP export](https://hoi4factory.app/setup/) |
+| [Agentic HOI4 Modding](https://github.com/hoopsmc/Agentic-HOI4-Modding)         | Teaches a coding agent to plan, build and test a whole mod, with skills, specialist agents, an offline wiki and checks.                              | [Desktop](https://hoi4factory.app/downloads) or [browser Setup](https://hoi4factory.app/setup/)          |
+| [HOI4 Agent Tools](https://github.com/hoopsmc/hoi4-agent-tools)                 | Looks up script, finds errors, edits and draws maps, focus trees, technologies, windows and events, and tests mechanics.                             | [Desktop Setup](https://hoi4factory.app/downloads)                                                       |
+| [HOI4 Imagegen](https://github.com/hoopsmc/hoi4-imagegen-mcp)                   | Makes all the art of a mod: icons, portraits, flags, event pictures, unit counters, buildings, interface skins and animated sprites.                 | [Desktop Setup](https://hoi4factory.app/downloads)                                                       |
+| [HOI4 Portraits for ComfyUI](https://github.com/hoopsmc/comfyui-hoi4-portraits) | Makes painted leader portraits from photos or descriptions, restores old photos and exports single pictures or whole folders.                        | [Desktop Setup](https://hoi4factory.app/downloads) with ComfyUI or RunPod                                |
+| [HOI4 Blender Tools](https://github.com/hoopsmc/hoi4-blender-tools)             | Opens, edits, checks, previews and exports the game’s 3D models and animations.                                                                      | [Desktop Setup](https://hoi4factory.app/downloads)’s 3D workflow or separate add-on                      |
+| [HOI4 Live Tools](https://github.com/hoopsmc/HOI4-Live-Tools)                   | Lets an agent use the running game: test a mod, read the campaign, give orders like a player and play whole campaigns.                               | [Desktop Setup](https://hoi4factory.app/downloads) on Windows and macOS. Separate Linux reader           |
+| [HOI4 Script Extender](https://github.com/hoopsmc/hoi4-script-extender)         | Gives mods abilities the game’s own script does not have: new moments to react to, map changes, light and weather, camera scenes, windows and rules. | [Downloads and supported platforms](https://github.com/hoopsmc/hoi4-script-extender/releases/latest)     |
+| [HOI4 Engine Accelerator](https://github.com/hoopsmc/hoi4-engine-accelerator)   | Explores a faster game simulation for test campaigns with the same outcome.                                                                          | Experimental, no release yet                                                                             |
+| [ChaosX Bot](https://github.com/hoopsmc/chaosx-discord-bot)                     | Answers questions about Chaos Redux and Factory tools in Discord.                                                                                    | Separate Discord bot                                                                                     |
 
 ## Documentation
 

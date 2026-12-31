@@ -1,1 +1,0 @@
-- The GUI layout JSON reports the artwork colour under visible labels and the nearest scrolling container and track bounds for moving rows.

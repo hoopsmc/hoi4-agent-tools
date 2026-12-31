@@ -494,9 +494,14 @@ describe('Agent Nudger project-owned map acceptance fixture', () => {
     ]);
 
     const validated = await baseline.nudger.validate(baseline.workspaceId);
-    expect(validated.validation.passed).toBe(true);
-    expect(hardDiagnostics(validated.validation.diagnostics)).toEqual([]);
-    expect(validated.validation.checks.every(({ passed }) => passed)).toBe(true);
+    // The fixture's states are 1, 2 and 5: the one hard finding is that gap.
+    expect(hardDiagnostics(validated.validation.diagnostics)).toEqual([
+      expect.objectContaining({
+        code: 'MAP_STATE_ID_GAP',
+        details: { missing: [3, 4], total: 2 },
+      }),
+    ]);
+    expect(validated.validation.checks.filter(({ passed }) => !passed)).toHaveLength(1);
   });
 
   it('plans exact state create, update, move, split, and merge operations across root overlays', async () => {
@@ -1325,7 +1330,8 @@ describe('Agent Nudger project-owned map acceptance fixture', () => {
         expect(evidence.entityLocators.length).toBeGreaterThan(0);
         expect(evidence.validation).toEqual(
           expect.objectContaining({
-            passed: true,
+            // The fixture has a gap in its state ids (1, 2 and 5).
+            passed: false,
             diagnostics: expect.any(Array),
             checks: expect.any(Array),
           }),
