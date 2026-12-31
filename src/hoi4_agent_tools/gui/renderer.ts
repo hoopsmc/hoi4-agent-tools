@@ -4,7 +4,6 @@ import { comparePngImages } from '../core/image-diff.js';
 import {
   assertRenderDimensions,
   RenderBudget,
-  RENDER_MAX_AGGREGATE_PIXELS,
   RENDER_MAX_DIMENSION,
   RENDER_MAX_PIXELS,
 } from '../core/render-budget.js';
@@ -828,15 +827,35 @@ interface BackgroundSample {
   alpha: number;
 }
 
-/** Sample the composited artwork once, without labels, inline text icons or the tooltip. */
+/** Whether a later element draws over this pixel, so the composited colour is not the label's. */
+function coversPixel(element: GuiSceneElement, x: number, y: number): boolean {
+  if (!element.visible) return false;
+  if (
+    element.sprite === undefined &&
+    element.progressRatio === undefined &&
+    element.spriteRenderMode !== 'piechart'
+  )
+    return false;
+  const inside = (rect: GuiRect): boolean =>
+    x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height;
+  return (
+    inside(element.spriteRect ?? element.unclippedRect) &&
+    (element.clipRect === undefined || inside(element.clipRect))
+  );
+}
+
+/**
+ * Sample the artwork drawn before each label, from one composite without labels, inline text
+ * icons or the tooltip. A pixel that later artwork covers is left out. The raster has its own
+ * budget, so this evidence never takes pixels from the pictures the caller asked for.
+ */
 async function textBackgrounds(
   scene: GuiScene,
-  budget: RenderBudget,
   signal?: AbortSignal,
 ): Promise<Map<string, BackgroundSample[]>> {
   const samples = new Map<string, BackgroundSample[]>();
   const { width, height } = scene.resolution;
-  for (const element of scene.elements) {
+  for (const [order, element] of scene.elements.entries()) {
     const text = element.text;
     if (!element.visible || !text?.lines.length) continue;
     const clip = text.fixedSize ? element.rect : element.clipRect;
@@ -858,12 +877,12 @@ async function textBackgrounds(
           points.push({ x, y, rgb: [0, 0, 0], alpha: 0 });
       }
     }
-    if (points.length) samples.set(element.id, points);
+    const later = scene.elements.slice(order + 1);
+    const uncovered = points.filter(({ x, y }) => !later.some((next) => coversPixel(next, x, y)));
+    if (uncovered.length) samples.set(element.id, uncovered);
   }
   if (!samples.size) return samples;
   signal?.throwIfAborted();
-  // Optional evidence must not displace any requested raster at the budget ceiling.
-  if (width * height > RENDER_MAX_AGGREGATE_PIXELS - budget.reservedPixels) return new Map();
   const { tooltipPreview: _tooltip, ...base } = scene;
   const art = {
     ...base,
@@ -873,14 +892,7 @@ async function textBackgrounds(
     signal === undefined
       ? sceneToSvg(art, 'full')
       : await sceneToSvgCooperative(art, 'full', signal);
-  try {
-    budget.reserveRasterOperation(`gui-variant:${sha256Bytes(svg)}`, 'GUI text background');
-  } catch (error) {
-    if (error instanceof ServiceError && error.code === 'RENDER_RASTER_OPERATION_BUDGET_BLOCKED')
-      return new Map();
-    throw error;
-  }
-  budget.reserve(width, height, 'GUI text background');
+  new RenderBudget().reserve(width, height, 'GUI text background');
   const pixels = await sharp(Buffer.from(svg), { limitInputPixels: RENDER_MAX_PIXELS })
     .ensureAlpha()
     .raw()
@@ -1084,9 +1096,9 @@ export async function renderGuiScene(
     }
     images = rendered;
   }
-  // Only the primary layout artifact needs samples. Gallery and comparison renders share its budget.
+  // Only the primary layout artifact needs samples.
   const backgrounds =
-    variants === defaultVariants ? await textBackgrounds(scene, budget, signal) : undefined;
+    variants === defaultVariants ? await textBackgrounds(scene, signal) : undefined;
   return {
     scene,
     images,
