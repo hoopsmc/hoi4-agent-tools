@@ -2,8 +2,6 @@
 
 ## Unreleased
 
-- The docs pack is pinned to the modding kit's wiki with every page reviewed on HOI4 1.20.3: 61 pages, with original guidance for defines and without three stale or duplicate pages.
-
 ## 4.25.0 - 2026-12-25
 
 - HOI4 Script Extender: the engine check, `hoi4.script_validate`, `hoi4.script_guard` and `hoi4.mod_health` know its on_actions, flags and triggers. They report unknown `hse_` names with the nearest right one, a use without its stub trigger or with a changed stub, a game-changing flag with no fallback, on_action scopes, flags that cancel each other and closed states or borders that nothing opens again. `hoi4.reference_search` and `hoi4.skill` (`script-extender`) say what the extender can do, from a list `npm run hse:abilities -- <abilities.json>` takes over. 16 of its 31 abilities have been seen in the game and 15 are tested without it only.
