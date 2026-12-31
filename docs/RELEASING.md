@@ -9,6 +9,7 @@ This page is the checklist for the person who tags.
 1. Merge the release branch into `main` through a pull request and wait for the `CI` workflow to pass on the merge commit.
    The release workflow refuses a tag whose commit is not an ancestor of `origin/main`.
 2. Keep the version identical in `package.json`, `npm-shrinkwrap.json`, `server.json` and `PACKAGE_VERSION` in `src/hoi4_agent_tools/version.ts`.
+   Set `CHECKED_HOI4_VERSION` in `version.ts` to the newest game build you checked against, the open beta while one is out, and the README line with it; `tests/unit/readme-game-version.test.ts` fails when they differ.
    `CHANGELOG.md` needs a `## <version> - <date>` section, because the workflow turns it into the GitHub release page, and `docs/releases/v<version>.md` holds the longer introduction.
    Pull requests add their entries as files under `changelog.d/` and never edit `## Unreleased`; the release pull request runs `npm run changelog:release -- <version>`, which writes that section from the fragments and deletes them (see `changelog.d/README.md`).
 3. Run the project check on a clean checkout of that commit:
