@@ -1,0 +1,2 @@
+- `hoi4.gui_render` no longer fails with `RENDER_AGGREGATE_BLOCKED` on large windows because of the label colour samples, which now have a render budget of their own. A sample that later artwork covers is left out, so an icon over a label is not reported as its background.
+- When `hoi4.gui_render` leaves SVGs out over the artifact byte limit, the warning message names them, so the names survive a shortened reply.
