@@ -507,12 +507,17 @@ function compactDescriptions(unfiltered: ServiceResult<unknown>): ServiceResult<
     ...diagnostics.filter(({ location }) => location?.path.startsWith('mod:') === true),
     ...diagnostics.filter(({ location }) => location?.path.startsWith('mod:') !== true),
   ];
-  const priorityDiagnostics = modFirst(
-    result.diagnostics.filter(
-      ({ code, severity }) =>
-        severity === 'error' || severity === 'blocker' || code === 'MCP_INLINE_FILES_TRUNCATED',
+  // A missing artifact has no link of its own. Keep its explanation beside the surviving links.
+  const priorityDiagnostics = [
+    ...result.diagnostics.filter(({ code }) => code === 'GUI_SVG_OMITTED'),
+    ...modFirst(
+      result.diagnostics.filter(
+        ({ code, severity }) =>
+          code !== 'GUI_SVG_OMITTED' &&
+          (severity === 'error' || severity === 'blocker' || code === 'MCP_INLINE_FILES_TRUNCATED'),
+      ),
     ),
-  );
+  ];
   const otherDiagnostics = modFirst(
     result.diagnostics.filter((diagnostic) => !priorityDiagnostics.includes(diagnostic)),
   );

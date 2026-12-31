@@ -1,20 +1,25 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ArtifactStore } from '../../src/hoi4_agent_tools/core/artifacts.js';
+import { sha256Bytes } from '../../src/hoi4_agent_tools/core/canonical.js';
 import { serverConfigurationSchema } from '../../src/hoi4_agent_tools/core/configuration.js';
 import { CoreEngine } from '../../src/hoi4_agent_tools/core/engine.js';
+import { toolResult } from '../../src/hoi4_agent_tools/core/operation-result.js';
+import { emptyServiceResult } from '../../src/hoi4_agent_tools/core/result.js';
 import { sourceDocuments } from '../../src/hoi4_agent_tools/core/source/cache.js';
 import { WorkspaceResolver } from '../../src/hoi4_agent_tools/core/workspace.js';
 import { ScriptedGuiStudio, renderGuiScene } from '../../src/hoi4_agent_tools/gui/index.js';
 import { scenarioMatrixEvidence } from '../../src/hoi4_agent_tools/gui/studio.js';
+import { inlineDiagnostics } from '../../src/hoi4_agent_tools/gui/tool-operations.js';
 
 const roots: string[] = [];
 afterEach(async () => {
   for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
 });
 
-async function fixture() {
+async function fixture(artifacts = new ArtifactStore()) {
   const root = await mkdtemp(path.join(tmpdir(), 'hoi4-condition-pipeline-'));
   roots.push(root);
   const mod = path.join(root, 'mod');
@@ -68,11 +73,66 @@ async function fixture() {
       },
     ],
   });
-  const engine = new CoreEngine(await WorkspaceResolver.create(configuration));
+  const engine = new CoreEngine(await WorkspaceResolver.create(configuration), { artifacts });
   return new ScriptedGuiStudio(engine);
 }
 
 describe('generated scenario to production GUI render', () => {
+  it('keeps the PNG and layout when the SVGs would put the batch over its byte limit', async () => {
+    const input = {
+      workspaceId: 'fixture',
+      windowName: 'condition_window',
+      scenario: { id: 'budget' },
+      states: [],
+      resolutions: [{ width: 640, height: 280 }],
+    };
+    const full = await (await fixture()).renderAndStore(input);
+    const limit = full.artifacts.reduce((sum, item) => sum + item.size!, 0) - 1;
+    const limited = await (
+      await fixture(new ArtifactStore(limit, 5000, limit))
+    ).renderAndStore(input);
+    const omitted = full.artifacts.filter(
+      (item) => !limited.artifacts.some(({ name }) => name === item.name),
+    );
+    expect(omitted.length).toBeGreaterThan(0);
+    expect(omitted.every(({ mimeType }) => mimeType === 'image/svg+xml')).toBe(true);
+    for (const suffix of ['-cropped.png', '-layout.json']) {
+      const saved = limited.artifacts.find(({ name }) => name.endsWith(suffix))!;
+      expect(sha256Bytes(await readFile(saved.path))).toBe(
+        full.artifacts.find(({ name }) => name.endsWith(suffix))!.sha256,
+      );
+    }
+    const warning = limited.validation.diagnostics.find(({ code }) => code === 'GUI_SVG_OMITTED');
+    expect(warning?.details?.omitted).toEqual(omitted.map(({ name }) => name).sort());
+    const crowded = limited.validation.diagnostics.concat(
+      Array.from({ length: 101 }, () => ({
+        code: 'GUI_MISSING_SPRITE',
+        severity: 'error' as const,
+        category: 'rendering' as const,
+        message: 'Missing sprite',
+      })),
+    );
+    const point = { line: 1, column: 1, offset: 0 };
+    const result = emptyServiceResult('sample', {});
+    result.diagnostics = inlineDiagnostics(crowded).map((diagnostic) =>
+      diagnostic === warning
+        ? diagnostic
+        : { ...diagnostic, location: { path: 'mod:interface/test.gui', start: point, end: point } },
+    );
+    expect(toolResult(result).structuredContent).toMatchObject({
+      diagnostics: expect.arrayContaining([
+        expect.objectContaining({ code: 'GUI_SVG_OMITTED', details: warning!.details }),
+      ]),
+    });
+    const report = limited.artifacts.find(({ name }) => name.endsWith('-validation.json'))!;
+    expect(await readFile(report.path, 'utf8')).toContain('GUI_SVG_OMITTED');
+    await expect(
+      (await fixture(new ArtifactStore(1, 5000, 1))).renderAndStore(input),
+    ).rejects.toMatchObject({
+      code: 'ARTIFACT_STORAGE_LIMIT',
+    });
+  });
+
   it('parses a scripted GUI file and its conditions once, however many pictures a render draws', async () => {
     const studio = await fixture();
     const lookups = vi.spyOn(sourceDocuments, 'get');

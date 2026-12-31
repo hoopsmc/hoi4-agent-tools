@@ -1371,6 +1371,39 @@ function fullImage(render: GuiRenderResult): GuiRenderResult['images'][number] {
   return image;
 }
 
+/** Discard the fewest SVGs needed to keep the pictures and the machine-readable evidence. */
+function fitGuiArtifactBatch(
+  writes: ArtifactWrite[],
+  limit: number,
+  validation: GuiValidationResult,
+  report: ArtifactWrite,
+): ArtifactWrite[] {
+  const items = writes.map((write) => ({ write, bytes: Buffer.byteLength(write.content) }));
+  let total = items.reduce((sum, item) => sum + item.bytes, 0);
+  if (total <= limit) return writes;
+  const optional = items
+    .filter(({ write }) => write.mimeType === 'image/svg+xml')
+    .sort((a, b) => b.bytes - a.bytes || compareCodeUnits(a.write.name, b.write.name));
+  const omitted: string[] = [];
+  const warning: Diagnostic = {
+    code: 'GUI_SVG_OMITTED',
+    severity: 'warning',
+    category: 'rendering',
+    message: 'The render exceeded the artifact byte limit. The PNGs and layout are available.',
+    details: { omitted, maximumBytes: limit },
+  };
+  validation.diagnostics.unshift(warning);
+  for (const { write, bytes } of optional) {
+    omitted.push(write.name);
+    omitted.sort(compareCodeUnits);
+    total -= bytes + Buffer.byteLength(report.content);
+    report.content = `${canonicalJson(validation)}\n`;
+    total += Buffer.byteLength(report.content);
+    if (total <= limit) break;
+  }
+  return writes.filter(({ name }) => !omitted.includes(name));
+}
+
 function visualSceneKey(scene: GuiScene): string {
   const { id: _id, description: _description, ...scenario } = scene.scenario;
   return hashCanonical({
@@ -2475,9 +2508,9 @@ export class ScriptedGuiStudio {
       kind: string,
       scenarioScenes: readonly GuiScene[] = [scene],
       metadata: Record<string, unknown> = {},
-    ): void => {
+    ): ArtifactWrite => {
       input.signal?.throwIfAborted();
-      writes.push({
+      const write = {
         name,
         mimeType,
         content,
@@ -2488,7 +2521,9 @@ export class ScriptedGuiStudio {
           scenarioScenes,
           metadata,
         ),
-      });
+      };
+      writes.push(write);
+      return write;
     };
     for (const image of render.images) {
       add(`${slug}-${image.variant}.svg`, 'image/svg+xml', image.svg, `gui-${image.variant}-svg`);
@@ -2515,7 +2550,7 @@ export class ScriptedGuiStudio {
       })}\n`,
       'gui-source-graph',
     );
-    add(
+    const validationReport = add(
       `${slug}-validation.json`,
       'application/json',
       `${canonicalJson(completeValidation)}\n`,
@@ -2629,7 +2664,12 @@ export class ScriptedGuiStudio {
     }
     const stored = await this.artifacts.withAtomicChunkedWrites(
       workspace,
-      writes,
+      fitGuiArtifactBatch(
+        writes,
+        this.artifacts.batchByteLimit,
+        completeValidation,
+        validationReport,
+      ),
       (artifacts) => Promise.resolve([...artifacts]),
       input.signal,
     );
