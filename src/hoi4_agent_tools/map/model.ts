@@ -808,6 +808,30 @@ export function parseState(
   };
 }
 
+/** `local_building_slots` of each category in the active `common/state_category` files. */
+function parseStateCategorySlots(
+  files: readonly ScannedFile[],
+  diagnostics: Diagnostic[],
+): Map<string, number> {
+  const slots = new Map<string, number>();
+  for (const file of [...files].sort((left, right) =>
+    compareCodeUnits(normalizedPath(left.relativePath), normalizedPath(right.relativePath)),
+  )) {
+    const document = parseClausewitz(file.bytes, file.displayPath);
+    addMapDiagnostics(diagnostics, document.diagnostics);
+    for (const entry of document.root.entries) {
+      if (entry.type !== 'assignment' || entry.key.value !== 'state_categories') continue;
+      if (entry.value.type !== 'block') continue;
+      for (const category of entry.value.entries) {
+        if (category.type !== 'assignment' || category.value.type !== 'block') continue;
+        const value = Number(firstScalar(category.value, 'local_building_slots')?.value ?? 0);
+        if (Number.isFinite(value)) slots.set(category.key.value, value);
+      }
+    }
+  }
+  return slots;
+}
+
 /** A provincial terrain category from `common/terrain/*.txt` `categories`. */
 export interface TerrainCategory {
   name: string;
@@ -1629,6 +1653,8 @@ export class MapWorkspaceIndex {
   readonly continents: readonly string[] | undefined;
   /** Terrain categories when any `common/terrain` file was read. */
   readonly terrainCategories: ReadonlyMap<string, TerrainCategory> | undefined;
+  /** Shared building slots per state category. */
+  readonly stateCategorySlots: ReadonlyMap<string, number>;
   /** Building types from `common/buildings`; empty when none were scanned. */
   readonly buildingDefinitions: ReadonlyMap<string, BuildingDefinition>;
   readonly buildingSpawnPoints: ReadonlyMap<string, BuildingSpawnPoint>;
@@ -1863,6 +1889,12 @@ export class MapWorkspaceIndex {
       terrainFiles.length === 0
         ? undefined
         : parseTerrainCategories(terrainFiles, this.diagnostics);
+    this.stateCategorySlots = parseStateCategorySlots(
+      this.activeFiles.all.filter((file) =>
+        /^common\/state_category\/[^/]+\.txt$/iu.test(normalizedPath(file.relativePath)),
+      ),
+      this.diagnostics,
+    );
     this.heightmapFile = mapFile(
       this.activeFiles,
       defaultMapSelectorValue(this.defaultMapFile, 'heightmap', 'heightmap.bmp'),

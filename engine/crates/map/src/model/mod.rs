@@ -379,6 +379,10 @@ pub struct MapIndex {
     pub continents: Option<Vec<String>>,
     pub terrain_categories: Option<OrderedMap<String, TerrainCategory>>,
     pub building_definitions: OrderedMap<String, BuildingDefinition>,
+    /// Shared building slots per state category.
+    pub state_category_slots: HashMap<String, f64>,
+    /// Extra shared slots each state file adds, by display path.
+    pub state_extra_slots: HashMap<String, f64>,
     pub building_spawn_points: OrderedMap<String, BuildingSpawnPoint>,
     pub supply_node_file: Option<usize>,
     pub railway_file: Option<usize>,
@@ -520,6 +524,8 @@ impl MapIndex {
             continents: None,
             terrain_categories: None,
             building_definitions: OrderedMap::default(),
+            state_category_slots: HashMap::new(),
+            state_extra_slots: HashMap::new(),
             building_spawn_points: OrderedMap::default(),
             supply_node_file: None,
             railway_file: None,
@@ -698,12 +704,15 @@ impl MapIndex {
             let mut sink = Vec::new();
             let target = if active_state_paths.contains(&path) { &mut index.diagnostics } else { &mut sink };
             let f = &index.files[file];
-            let (state, documented) = with_script(&f.bytes, &f.display_path, |s| {
+            let (state, extra_slots, documented) = with_script(&f.bytes, &f.display_path, |s| {
                 let state = records::parse_state(s, target, earliest.as_ref());
                 let documented = if state.is_some() { budget.document(s) } else { Ok(()) };
-                (state, documented)
+                (state, records::extra_shared_slots(s), documented)
             });
             documented?;
+            if extra_slots != 0.0 {
+                index.state_extra_slots.insert(path.clone(), extra_slots);
+            }
             if let Some(state) = &state {
                 budget.records(1)?;
                 budget.edges(state.provinces.len() + state.victory_points.len() + state.province_buildings.len() + state.cores.len() + state.claims.len())?;
@@ -780,6 +789,21 @@ impl MapIndex {
         self.heightmap_file = self.map_file(&self.selector("heightmap", "heightmap.bmp")?);
         self.rivers_file = self.map_file(&self.selector("rivers", "rivers.bmp")?);
         self.terrain_bitmap_file = self.map_file(&self.selector("terrain", "terrain.bmp")?);
+        let mut category_files: Vec<usize> = self
+            .active
+            .iter()
+            .copied()
+            .filter(|&f| {
+                let path = normalized_path(&self.files[f].relative_path);
+                path.strip_prefix("common/state_category/").is_some_and(|rest| !rest.contains('/') && rest.len() > 4 && rest.ends_with(".txt"))
+            })
+            .collect();
+        category_files.sort_by(|&a, &b| compare_code_units(&normalized_path(&self.files[a].relative_path), &normalized_path(&self.files[b].relative_path)));
+        for file in category_files {
+            let f = &self.files[file];
+            let (slots, diagnostics) = (&mut self.state_category_slots, &mut self.diagnostics);
+            with_script(&f.bytes, &f.display_path, |s| records::add_state_category_slots(s, slots, diagnostics));
+        }
         let mut building_files: Vec<usize> = self
             .active
             .iter()

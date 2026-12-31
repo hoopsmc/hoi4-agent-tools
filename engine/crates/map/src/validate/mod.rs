@@ -23,8 +23,9 @@ use serde_json::{Value, json};
 
 use crate::model::{MAP_PROVINCE_ENGINE_MAX_PIXELS, MapIndex, OrderedMap, Raster, as_id};
 use crate::parse::bmp::BmpImage;
-use crate::parse::records::{ProvinceDefinition, n};
+use crate::parse::records::{ProvinceDefinition, StateRecord, n};
 use crate::parse::script::details;
+use crate::parse::text::json_number;
 use limit::{add_active_map_diagnostic, add_map_diagnostic};
 
 const DETAIL_SAMPLE_LIMIT: usize = 100;
@@ -541,6 +542,59 @@ fn duplicates<T, K: std::hash::Hash + Eq + Clone>(values: &[T], key: impl Fn(&T)
     groups.iter().filter(|(_, g)| g.len() > 1).map(|(k, g)| (k.clone(), g.clone())).collect()
 }
 
+/// `validateIdTables`: checks of an existing map only; a write reports the gaps it leaves itself.
+fn validate_id_tables(index: &MapIndex, out: &mut Findings) {
+    if out.options.baseline.is_some() {
+        return;
+    }
+    let states: Vec<i64> = index.states.iter().map(|s| s.id).collect();
+    let regions: Vec<i64> = index.regions.iter().map(|r| r.id).collect();
+    for (code, severity, label, ids) in
+        [("MAP_STATE_ID_GAP", Severity::Error, "State", states), ("MAP_STRATEGIC_REGION_ID_GAP", Severity::Warning, "Strategic region", regions)]
+    {
+        let (sample, total) = contiguous_missing(&ids, 1);
+        if total == 0 {
+            continue;
+        }
+        let named = sample.iter().take(20).map(i64::to_string).collect::<Vec<_>>().join(", ");
+        let more = if total > 20 { format!(" and {} more", total - 20) } else { String::new() };
+        out.map(
+            code,
+            severity,
+            format!("{label} IDs must run from 1 to the highest; missing {named}{more}"),
+            None,
+            Some(json!({ "missing": sample, "total": total })),
+        );
+    }
+}
+
+/// `validateBuildingSlots`: state buildings that share slots against the slots the files give.
+fn validate_building_slots(index: &MapIndex, state: &StateRecord, out: &mut Findings) {
+    let Some(&category) = index.state_category_slots.get(&state.category) else { return };
+    if out.options.baseline.is_some() {
+        return;
+    }
+    let used: f64 =
+        state.state_buildings.iter().filter(|(name, _)| index.building_definitions.get(name).is_some_and(|d| d.shares_slots)).map(|(_, level)| *level).sum();
+    let slots = category + index.state_extra_slots.get(&state.path).copied().unwrap_or(0.0);
+    if used <= slots {
+        return;
+    }
+    out.map(
+        "MAP_STATE_BUILDING_SLOTS_EXCEEDED",
+        Severity::Warning,
+        format!(
+            "State {} has {} building levels in shared slots but {} slots from category {} and its extra slots, before technology and modifier bonuses",
+            state.id,
+            n(used),
+            n(slots),
+            state.category
+        ),
+        Some(state.location.clone()),
+        Some(json!({ "used": json_number(used), "slots": json_number(slots), "category": state.category })),
+    );
+}
+
 fn validate_states_and_regions(index: &MapIndex, out: &mut Findings) {
     for (id, rows) in duplicates(&index.states, |s| s.id) {
         let mut d = Diagnostic::new("MAP_STATE_ID_DUPLICATE", Severity::Error, Category::Map, format!("State ID {id} is defined more than once"));
@@ -549,6 +603,7 @@ fn validate_states_and_regions(index: &MapIndex, out: &mut Findings) {
         d.details = Some(details(json!({ "duplicateLocations": rows.len() - 1 })));
         out.add(d);
     }
+    validate_id_tables(index, out);
     let mut state_membership: HashMap<i64, Vec<usize>> = HashMap::new();
     for (si, state) in index.states.iter().enumerate() {
         let location = || Some(state.location.clone());

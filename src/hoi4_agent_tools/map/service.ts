@@ -807,6 +807,7 @@ function sourceTextPatterns(roots: {
     'common/bookmarks/**/*.txt',
     'common/terrain/*.txt',
     'common/buildings/*.txt',
+    'common/state_category/*.txt',
     'descriptor.mod',
     WORLD_OUTPUT_MANIFEST,
     ...roots.map.flatMap((root) => {

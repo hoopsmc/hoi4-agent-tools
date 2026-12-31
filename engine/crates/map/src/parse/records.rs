@@ -12,6 +12,8 @@
 //! from and its location. The syntax nodes the TypeScript writers edit stay in TypeScript until
 //! the map writer moves (packet P13b).
 
+use std::collections::HashMap;
+
 use hoi4_core::diagnostics::{Category, Diagnostic, Severity, SourceLocation};
 use serde::Serialize;
 use serde_json::json;
@@ -369,6 +371,39 @@ pub fn add_terrain_categories(script: &Script, categories: &mut OrderedMap<Strin
             categories.set(category.key.value.to_string(), TerrainCategory { water: flag("is_water"), naval: flag("naval_terrain") });
         }
     }
+}
+
+/// `parseStateCategorySlots`: `local_building_slots` of each state category.
+pub fn add_state_category_slots(script: &Script, slots: &mut HashMap<String, f64>, diagnostics: &mut Vec<Diagnostic>) {
+    add_parser_findings(script, diagnostics);
+    for assignment in assignments(script.root(), "state_categories") {
+        let Some(block) = block_of(&assignment.value) else { continue };
+        for category in block.assignments() {
+            let Some(inner) = block_of(&category.value) else { continue };
+            let value = inner.first_scalar("local_building_slots").map_or(Some(0.0), |s| parse_number(Some(&s.value)));
+            if let Some(value) = value {
+                slots.insert(category.key.value.to_string(), value);
+            }
+        }
+    }
+}
+
+fn extra_slots_of(block: &Block) -> f64 {
+    let mut total = 0.0;
+    for entry in block.assignments() {
+        let key = entry.key.value.as_ref();
+        match &entry.value {
+            Node::Block(inner) if key == "history" || parse_map_date(key).is_some() => total += extra_slots_of(inner),
+            Node::Scalar(scalar) if key == "add_extra_state_shared_building_slots" => total += parse_number(Some(&scalar.value)).unwrap_or(0.0),
+            _ => {}
+        }
+    }
+    total
+}
+
+/// `extraSharedSlots` of a state file.
+pub fn extra_shared_slots(script: &Script) -> f64 {
+    assignments(script.root(), "state").next().and_then(|a| block_of(&a.value)).map_or(0.0, extra_slots_of)
 }
 
 /// A building type (`BuildingDefinition`).

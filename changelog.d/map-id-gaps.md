@@ -1,0 +1,1 @@
+- `hoi4.map_inspect` reports a gap in the state ids (`MAP_STATE_ID_GAP`, an error) or the strategic region ids (`MAP_STRATEGIC_REGION_ID_GAP`, a warning) with the missing ids, and warns when a state builds more than its shared building slots hold (`MAP_STATE_BUILDING_SLOTS_EXCEEDED`).

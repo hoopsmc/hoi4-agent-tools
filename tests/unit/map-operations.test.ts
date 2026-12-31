@@ -1227,6 +1227,55 @@ describe('Agent Nudger map model and operations', () => {
     ]);
   });
 
+  it('reports gaps in the state and region ids, and overfull building slots as a warning', async () => {
+    const codes = [
+      'MAP_STATE_ID_GAP',
+      'MAP_STRATEGIC_REGION_ID_GAP',
+      'MAP_STATE_BUILDING_SLOTS_EXCEEDED',
+    ];
+    const state = (id: number, extra: number) =>
+      `state = { id = ${id} name = "STATE_${id}" manpower = 1 state_category = town provinces = { 2 } history = { owner = BBB add_extra_state_shared_building_slots = ${extra} buildings = { arms_factory = 6 infrastructure = 5 } } }\n`;
+    const rules = {
+      'common/buildings/00_buildings.txt':
+        'buildings = { arms_factory = { level_cap = { shares_slots = yes state_max = 20 } } infrastructure = { level_cap = { state_max = 5 } } }\n',
+      'common/state_category/town.txt':
+        'state_categories = { town = { local_building_slots = 4 } }\n',
+    };
+    const found = async (overrides: Record<string, string | null>) => {
+      const { snapshot } = await setup({ ...rules, ...overrides });
+      return validateMap(snapshot.index).diagnostics.filter(({ code }) => codes.includes(code));
+    };
+
+    expect(await found({})).toEqual([]);
+    expect(await found({ 'history/states/2-TWO.txt': state(2, 2) })).toEqual([]);
+    expect(await found({ 'history/states/2-TWO.txt': state(2, 1) })).toMatchObject([
+      {
+        code: 'MAP_STATE_BUILDING_SLOTS_EXCEEDED',
+        severity: 'warning',
+        details: { used: 6, slots: 5, category: 'town' },
+      },
+    ]);
+    const gaps = await found({
+      'history/states/2-TWO.txt': state(5, 2),
+      'map/strategicregions/1-REGION.txt':
+        'strategic_region = { id = 3 name = "STRATEGICREGION_1" provinces = { 1 2 3 4 } }\n',
+    });
+    expect(gaps).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: 'MAP_STATE_ID_GAP',
+          severity: 'error',
+          details: { missing: [2, 3, 4], total: 3 },
+        }),
+        expect.objectContaining({
+          code: 'MAP_STRATEGIC_REGION_ID_GAP',
+          severity: 'warning',
+          details: { missing: [1, 2], total: 2 },
+        }),
+      ]),
+    );
+  });
+
   it('validates floating-harbor sea placements against their coastal land targets', async () => {
     const buildings = fixtureFiles()['map/buildings.txt'] as string;
     const { snapshot } = await setup({
