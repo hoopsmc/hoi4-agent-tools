@@ -45,8 +45,8 @@ Checked against HOI4 1.20.3.
 > **What gets written where**
 >
 > - **Your mod:** a write tool changes its files when it applies an edit. A hand-written configuration without `workspaceStorageRoot` also keeps renders and rewrite journals in `.hoi4-agent/` inside the mod.
-> - **Your user folder** (`%LOCALAPPDATA%\hoi4-agent-tools`, or `~/.local/share` and `~/.local/state`): renders, rewrite journals, job records and the documentation you fetch.
-> - **Client and game:** `hoi4-agent-tools-setup` writes only the configuration you ask for with `--init` and the documentation you fetch. It never edits your coding client's settings, and nothing writes into the game folder.
+> - **Your user folder** (`%LOCALAPPDATA%\hoi4-agent-tools`, or `~/.local/share` and `~/.local/state`): renders, rewrite journals, job records and the documentation you fetch. The configuration file lies in `%APPDATA%\hoi4-agent-tools` or `~/.config/hoi4-agent-tools`.
+> - **Client and game:** `hoi4-agent-tools-setup` writes the configuration and its storage folder (`--init`), the documentation you fetch (`--fetch-docs`), and with `--diagnose` the same state and storage folders the server creates. It never edits your coding client's settings, and nothing writes into the game folder.
 
 ## Quick start
 
