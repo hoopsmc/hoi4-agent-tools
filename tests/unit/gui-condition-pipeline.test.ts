@@ -78,6 +78,17 @@ async function fixture(artifacts = new ArtifactStore()) {
 }
 
 describe('generated scenario to production GUI render', () => {
+  it('keeps the label samples out of the budget of the state and resolution renders', async () => {
+    const studio = await fixture();
+    const render = await studio.renderAndStore({
+      workspaceId: 'fixture',
+      windowName: 'condition_window',
+      scenario: { id: 'large', resolution: { width: 2240, height: 1260 } },
+    });
+    const layout = render.artifacts.find(({ name }) => name.endsWith('-layout.json'))!;
+    expect(await readFile(layout.path, 'utf8')).toContain('backgroundSamples');
+  });
+
   it('keeps the PNG and layout when the SVGs would put the batch over its byte limit', async () => {
     const input = {
       workspaceId: 'fixture',
@@ -124,6 +135,20 @@ describe('generated scenario to production GUI render', () => {
         expect.objectContaining({ code: 'GUI_SVG_OMITTED', details: warning!.details }),
       ]),
     });
+    // A reply over the wire budget keeps only code, message and location.
+    const oversized = emptyServiceResult('sample', {});
+    oversized.diagnostics = [
+      warning!,
+      ...Array.from({ length: 99 }, () => ({
+        code: 'GUI_MISSING_SPRITE',
+        severity: 'error' as const,
+        category: 'rendering' as const,
+        message: 'Missing sprite '.repeat(40),
+      })),
+    ];
+    const cut = JSON.stringify(toolResult(oversized).structuredContent);
+    expect(cut).toContain('MCP_RESPONSE_TRUNCATED');
+    for (const { name } of omitted) expect(cut).toContain(name);
     const report = limited.artifacts.find(({ name }) => name.endsWith('-validation.json'))!;
     expect(await readFile(report.path, 'utf8')).toContain('GUI_SVG_OMITTED');
     await expect(

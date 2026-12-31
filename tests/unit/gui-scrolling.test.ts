@@ -130,7 +130,29 @@ describe('native container scrolling', () => {
     const limited = new RenderBudget({ maximumDistinctRasterOperations: 5 });
     const requested = await renderGuiScene(scene, undefined, undefined, limited);
     expect(requested.images).toHaveLength(5);
-    expect(requested.layoutJson).not.toContain('backgroundSamples');
+    // The samples have their own budget, so a full request budget does not remove them.
+    expect(requested.layoutJson).toContain('backgroundSamples');
+  });
+
+  it('leaves out a sample that an icon drawn after the label covers', async () => {
+    const files = await fixture(`containerWindowType = {
+      name = "panel" position = { x = 20 y = 30 } size = { width = 200 height = 60 }
+      background = { name = "back" spriteType = "GFX_tile" }
+      instantTextBoxType = { name = "label" size = { width = 100 height = 20 } text = "A long label here" format = center }
+      iconType = { name = "badge" position = { x = 45 y = 0 } spriteType = "GFX_arrow" }
+    }`);
+    const { layoutJson } = await renderGuiScene(await sceneFor(files));
+    const {
+      scene: { elements },
+    } = JSON.parse(layoutJson) as {
+      scene: {
+        elements: Array<{ name: string; text?: { backgroundSamples?: Array<{ rgb: number[] }> } }>;
+      };
+    };
+    const samples = elements.find(({ name }) => name === 'label')!.text!.backgroundSamples!;
+    expect(samples.length).toBeGreaterThan(0);
+    expect(samples.length).toBeLessThan(3);
+    for (const sample of samples) expect(sample.rgb).toEqual([16, 32, 48]);
   });
 
   it.each(['clipping = yes', ''])(
