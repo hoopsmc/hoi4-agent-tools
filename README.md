@@ -9,7 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="https://hoi4factory.app"><img src="https://hoi4factory.app/img/workshop/cards/website.gif" width="100%" alt="HOI4 Factory website · Tools, downloads and tutorials"></a>
+  <a href="https://hoi4factory.app"><img src="https://hoi4factory.app/img/workshop/cards/website.gif" width="100%" alt="HOI4 Factory website"></a>
+  <a href="https://docs.hoi4factory.app/hoi4-agent-tools/"><img src="https://hoi4factory.app/img/workshop/cards/docs.gif" width="100%" alt="Documentation"></a>
+  <a href="https://discord.gg/rAXesGcT2t"><img src="https://hoi4factory.app/img/workshop/cards/discord.gif" width="100%" alt="HOI4 Factory Discord"></a>
+  <a href="https://www.youtube.com/@ChaosRedux"><img src="https://hoi4factory.app/img/workshop/cards/youtube.gif" width="100%" alt="Chaos Redux on YouTube"></a>
 </p>
 
 <p align="center">
@@ -17,20 +20,8 @@
   <a href="https://nodejs.org/"><img alt="Node.js" src="https://img.shields.io/node/v/hoi4-agent-tools"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/npm/l/hoi4-agent-tools"></a>
   <a href="https://github.com/hoopsmc/hoi4-agent-tools/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/hoopsmc/hoi4-agent-tools?label=Release&logo=github&color=2ea44f"></a>
-  <a href="https://discord.gg/rAXesGcT2t"><img alt="Discord" src="https://img.shields.io/badge/Discord-Join%20Community-7289da?logo=discord&logoColor=white"></a>
-  <a href="https://www.youtube.com/@ChaosRedux"><img alt="YouTube" src="https://img.shields.io/badge/YouTube-Chaos%20Redux-ff0000?logo=youtube&logoColor=white"></a>
   <a href="https://ko-fi.com/hoopsmccann"><img alt="Ko-fi" src="https://img.shields.io/badge/Ko--fi-Support%20the%20Project-ff5e5b?logo=kofi&logoColor=white"></a>
   <a href="https://github.com/hoopsmc/hoi4-agent-tools/issues"><img alt="Issues" src="https://img.shields.io/badge/Bugs%20%26%20Ideas-Issues-24292f?logo=github&logoColor=white"></a>
-</p>
-
-<p align="center">
-  <a href="https://hoi4factory.app/wiki/tools/agent-tools">Agent Tools wiki</a> ·
-  <a href="#hoi4-factory-tools">Compare tools</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="https://www.npmjs.com/package/hoi4-agent-tools">npm</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="CONTRIBUTING.md">Contributing</a> ·
-  <a href="SECURITY.md">Security</a>
 </p>
 
 Use [HOI4 Agentic Setup](#quick-start) to connect Agent Tools to your coding client. Your agent can add a branch to a focus tree and check its prerequisites, or [draw a coastline from a reference image](docs/map.md). Both previews come from mod files. You can inspect the Harbor Republic’s new focuses and the island’s coastline before starting the game.
@@ -55,10 +46,6 @@ Checked against HOI4 1.20.3.
 1. [Download desktop Setup](https://hoi4factory.app/downloads) for Windows, Apple silicon Macs or Linux x64. If you use the [browser edition](https://hoi4factory.app/setup/), export your project and follow the [manual installation steps](#manual-install).
 2. Create a mod or import an existing one, and pick your coding client. Setup installs Agent Tools, registers it with the client and keeps it updated, together with the rest of the kit.
 3. Open the mod in your coding client.
-
-<p align="center">
-  <a href="https://discord.gg/rAXesGcT2t"><img src="https://hoi4factory.app/img/workshop/cards/discord.gif" width="100%" alt="Join the HOI4 Factory Discord"></a>
-</p>
 
 ### Manual install
 
@@ -136,6 +123,8 @@ See the [configuration reference](docs/configuration.md) and the [HTTP guide](do
 
 ## HOI4 Factory tools
 
+The wiki has a guide to [this tool](https://hoi4factory.app/wiki/tools/agent-tools) and to [all the others](https://hoi4factory.app/wiki/tools). To help with this one, read [how to contribute](CONTRIBUTING.md).
+
 | Tool                                                                            | What it does                                                             | How to get it                                                                                            |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
 | [HOI4 Agentic Setup](https://github.com/hoopsmc/HOI4-Mod-Setup)                 | Creates a mod or updates an existing project.                            | [Desktop app](https://hoi4factory.app/downloads) or [browser ZIP export](https://hoi4factory.app/setup/) |
@@ -150,10 +139,6 @@ See the [configuration reference](docs/configuration.md) and the [HTTP guide](do
 | [ChaosX Bot](https://github.com/hoopsmc/chaosx-discord-bot)                     | Answers questions about Chaos Redux and Factory tools in Discord.        | Separate Discord bot                                                                                     |
 
 ## Documentation
-
-<p align="center">
-  <a href="https://docs.hoi4factory.app/hoi4-agent-tools/"><img src="https://hoi4factory.app/img/workshop/cards/docs.gif" width="100%" alt="Open the hoi4-agent-tools documentation"></a>
-</p>
 
 - [Setup](docs/setup.md) and [configuration](docs/configuration.md)
 - [Examples](docs/examples.md) and [tool reference](docs/tools.md)

@@ -1,339 +1,324 @@
 {
   "version": 1,
   "repository": "hoopsmc/Agentic-HOI4-Modding",
-  "commit": "4fc9fe4d7661574657c85ee0431ee51c4cb24420",
+  "commit": "07861d0e18224b2a671768e7638235fd5d81639a",
   "folder": "hoi4_wiki",
   "license": "HOI4 wiki text under CC BY-SA 3.0; kit text under the same terms. Sources and attribution: LICENSE.txt and SOURCES.json in the pack.",
   "files": [
     {
       "path": "LICENSE.txt",
-      "sha256": "75d813f7981af94e3d81595ea7df8a2edf7a1c0ad49963a7665d707a5aca6912",
-      "bytes": 2695
+      "sha256": "2a9e2e43a92294c84db3bb2b60cfe71df962ecc3a372b6ed0c700af01da5bd81",
+      "bytes": 2831
     },
     {
       "path": "SOURCES.json",
-      "sha256": "ae3434c463b93de06fadb42b9ad28a1a814104ec835289adebd527f7c290093d",
-      "bytes": 18632
+      "sha256": "b5c365411d5225a3615989cdde1769b2c732c0ebfaeb6523fbd041e1b8315149",
+      "bytes": 17817
     },
     {
       "path": "achievement_modding.md",
-      "sha256": "68d90f53d0b5c199f73c62cf079915d732433d028799d6392bc19955043a148d",
-      "bytes": 12262
+      "sha256": "fb85c376b89a6ba2d89d6228a56bb37ce2250c0bbbb5fa6b94f54f436e0961e5",
+      "bytes": 12291
     },
     {
       "path": "ai_focuses.md",
-      "sha256": "43ba060db0942295e7181ada0e8ea5bb725a366553174dcda518e6579758bbe8",
-      "bytes": 8484
+      "sha256": "f61dcd1781f5d53e32a9a74eb6f0c1f18ff88e0e3b68b8737a979f9cf33965a1",
+      "bytes": 8587
     },
     {
       "path": "ai_modding.md",
-      "sha256": "05aaa690a6b28735b560763591c2c06b9135db9f1418a8f5cea77f45c2aa95a0",
-      "bytes": 107207
+      "sha256": "b23319bbbdd6ae91cc4abaa62cb9b74a67a1b18a9a942acd01f238798c11f1d2",
+      "bytes": 107628
     },
     {
       "path": "autonomy_state_modding.md",
-      "sha256": "971aa27714204bf4c25520822592ab787caf982ffb6bc4882b0a3bdfb0b4f802",
-      "bytes": 25683
+      "sha256": "c9319db5d7ad24d746b71a16e2bf41ff51ad9a495bda598e18168bccd36252ad",
+      "bytes": 25976
     },
     {
       "path": "balance_of_power_modding.md",
-      "sha256": "64feaed300fe3e418012979e473b4f1a313c8d8c2f6baea7dbc569ffe0fa6f26",
-      "bytes": 28601
+      "sha256": "aab1f6cd42747c109afbe01df79ea2c261864a8352973ec7f58ad73332ac65b0",
+      "bytes": 28654
     },
     {
       "path": "bookmark_modding.md",
-      "sha256": "b80e0172d6814656e897217243c92d967b64573457b383786030d7c27f3955e2",
-      "bytes": 31958
+      "sha256": "be2ff4e5a23d156564e77c7461939a06f13ca73e9be76a790bd5c027d95c451b",
+      "bytes": 31980
     },
     {
       "path": "building_modding.md",
-      "sha256": "617336f99037330f8fff5982bdeecffd6985f3fdeffd74db03de371bab443d1d",
-      "bytes": 41994
+      "sha256": "29c6924caf314d4b59d863a69b1c6fd971d441875663e2701d5e30267af0e702",
+      "bytes": 42477
     },
     {
       "path": "character_modding.md",
-      "sha256": "b3da410bdd6a6267a50391143aac11829fa6c797418079d88c8d0aee3c249272",
-      "bytes": 84847
+      "sha256": "3204407aea05fab248710a61c64e8c69b58b87207b4aaf1ecacbbbd8a96561be",
+      "bytes": 84911
     },
     {
       "path": "collection_modding.md",
-      "sha256": "1ac9efb48dbf51c0134d90378e91e382173bd17265e5f8fd5eaf237b0a762d88",
-      "bytes": 25763
+      "sha256": "f4d3197f1e1bdd35a540519a0c2d2acc22945b6c031c2ebcce4e28223c72f961",
+      "bytes": 26212
     },
     {
       "path": "console_commands.md",
-      "sha256": "b1f9f5192043026cf04b043034f8d5fc9fa20e2afe9a188c0634088e0b412f8d",
-      "bytes": 72189
+      "sha256": "920436f9a4975bac34cf668715a5219bf501ed5cd0eb06ce110abf99ab4f2fc8",
+      "bytes": 73528
     },
     {
       "path": "cosmetic_tag_modding.md",
-      "sha256": "695d1f0bc642af2cf4965af4f24c4bb0d0d099402f69d5d8278014056a99a87f",
-      "bytes": 14657
+      "sha256": "17cc10b245acb264777a88dd2d47347765b4b445f0c39d5fba4cf7775935f3e3",
+      "bytes": 14701
     },
     {
       "path": "country_creation.md",
-      "sha256": "641b9d6e385a13d0a56cf53ddfc5b530a690c212aefaec192074af5f559ea00c",
-      "bytes": 67934
+      "sha256": "1bae9e507481bce176fa63e933198d6e4b132cb46e596ee16933f62d4a83d86b",
+      "bytes": 68207
     },
     {
       "path": "data_structures.md",
-      "sha256": "4aba022459430e43b52a171a2003f663eab2aac4cccb74f522bb8a125b1cef8e",
-      "bytes": 170312
+      "sha256": "83030f7f0781cd84e78e7baa5ea352bd53fe5da5075579260b3e7420fb5bb8f0",
+      "bytes": 170631
     },
     {
       "path": "decision_modding.md",
-      "sha256": "7467befc292260b7ac9651cd7fac992f2e1a93213f57ff57f72c56a3b0f4b0f0",
-      "bytes": 48092
+      "sha256": "30151aeffec6f8e384f2163ae76152f07aa933b983853a06f4d7b15a7d2e2c28",
+      "bytes": 48064
     },
     {
       "path": "defines.md",
-      "sha256": "1b10b493c5cb21206a3c49428cbcba07ae2b96cbe46c6b7081053913a1dcc5c7",
-      "bytes": 443227
-    },
-    {
-      "path": "defines_additions.md",
-      "sha256": "fe2d3ce5d77a3791c6292794b369f47ef1cc515e68657ae807cd1efecac0d371",
-      "bytes": 99261
+      "sha256": "58bf1fb88c6e2d435ac4c41ed66116b0a5a12749744af17829106c4765d58238",
+      "bytes": 3046
     },
     {
       "path": "division_modding.md",
-      "sha256": "8921d1234159c098fd40946b5eefbcdf1ea0dcbaac599f67c58823da288110d1",
-      "bytes": 35549
+      "sha256": "61054f2ad25a90a88e3dd63d6f820d9b6764e92a836c90d9afbc2d48b8fd574c",
+      "bytes": 35558
     },
     {
       "path": "doctrine_modding.md",
-      "sha256": "48e885cb63518905dab9a9f5a39958e19c8e1b14b83b7bab796b53e3fac67aba",
-      "bytes": 31669
+      "sha256": "4287f3113f0626d12ae06ffa670047dae5b793aac663fd17cafb25d798a98fec",
+      "bytes": 32295
     },
     {
       "path": "effects.md",
-      "sha256": "e24934c914a8a18977ae9d452bd6c2f94a4c5d7691d88bf97a0577fa1bb465a6",
-      "bytes": 324045
+      "sha256": "bf6a1f6c196896a883f207bf88009b3e4dc8accd427c10f3a4a713e64f453b48",
+      "bytes": 324891
     },
     {
       "path": "entity_modding.md",
-      "sha256": "621a72f5aa49ce0349f70e6f5c56b50557d458de3d576738810c4960eba65f6f",
-      "bytes": 13160
+      "sha256": "561a9a884a3bbd050d8325500b5fdb14e3bfec8adf3d8cba7eeca67dabe11a40",
+      "bytes": 13184
     },
     {
       "path": "equipment_modding.md",
-      "sha256": "893c440282d93f03b07803105aa614352bfd3e3a75dec2a516d518bc2706ebdd",
-      "bytes": 31677
+      "sha256": "b59c104c2e290c6956f26101551f8ebf02938e4563286c2a35667e662f90c54b",
+      "bytes": 32491
     },
     {
       "path": "event_modding.md",
-      "sha256": "22c91d5b6a517672fa4afad1150047a3b06c99269b0b042c70f7cf2b42855baf",
-      "bytes": 57635
+      "sha256": "00a823d8dc6e9ac32f3a662c155691ebd76de2cc6f0ab2f96d76e3c16e53fb77",
+      "bytes": 57628
     },
     {
       "path": "faction_modding.md",
-      "sha256": "1b65e5eba3ccde6b7c01cdd6af0e94ca70c6899d28d62b4c0d4e98ec9fb39aeb",
-      "bytes": 48236
+      "sha256": "d92eabee051dee91efeae9392af979737772dcf2a08690b46d5cc18a611384e4",
+      "bytes": 48361
     },
     {
       "path": "font_modding.md",
-      "sha256": "0b9a848d6da78248ce042d2141df2c6d89b2884aa015f685e9eab3f5178d3504",
-      "bytes": 15737
+      "sha256": "7d81b70d047a0cc82f0e7ab2fa6b4e8f50372187d13a44dfd6886c939c249c0b",
+      "bytes": 14903
     },
     {
       "path": "game_rule_modding.md",
-      "sha256": "b45788ee3f832ccf51c767f726feb6bfae50035560e3650d151a20aa93460906",
-      "bytes": 12035
+      "sha256": "a233863a2a63d8df80db16f5a50c887e9018bbb0b1e9363d9f7560cb6e0aa191",
+      "bytes": 12047
     },
     {
       "path": "graphical_asset_modding.md",
-      "sha256": "130c39f5899e87583df1c22fd8a66ea0790d0bedae7c2f4c21e78b37ef776ec9",
-      "bytes": 24599
+      "sha256": "4d0c205d9663e2cf221b76b141b866dcd993acbff1bcf77b409711a40fc209d2",
+      "bytes": 25827
     },
     {
       "path": "idea_modding.md",
-      "sha256": "0e59af57b62e6d4deb01c677751ef3dd4a1eb6161ab6543d6376d8a172ed0841",
-      "bytes": 45082
+      "sha256": "0bf3e28471559e659c638df2bbef06c702f405de57c941f3d5ca8b9f07fea4a5",
+      "bytes": 45019
     },
     {
       "path": "ideology_modding.md",
-      "sha256": "cf1221ed9408dfba595fca6cd10a91b10834624361a0fc08bfa328b0369f1fc1",
-      "bytes": 25332
+      "sha256": "2b63f9ad268d3d3f9a8ec6c4d76253719947285489b2f666377e0a5c3dd7ac0f",
+      "bytes": 25418
     },
     {
       "path": "intelligence_agency_modding.md",
-      "sha256": "51cf170f9fc2234ba58a389b6d0f0b5356b17c2b6b8deb8b03c0c213a1e6e241",
-      "bytes": 18007
+      "sha256": "c7b6f3bfed387106f7feff432225cb10eb4118e7ccb92e7297c6df84a7c08479",
+      "bytes": 17987
     },
     {
       "path": "intelligence_operation_modding.md",
-      "sha256": "4743574623289175365d5b9beba53e011354b0278b38e8569e2132064b00cb4e",
-      "bytes": 28971
+      "sha256": "7e5c98ff3d6bfd1fc88e27ed68a7785fdbd9dd551fa169bf92c211e2377c58c3",
+      "bytes": 28870
     },
     {
       "path": "interface_modding.md",
-      "sha256": "0985d0a21be7d77ec62708f287ec26a41759e91a16653d2e29e87c29f1aaf0c5",
-      "bytes": 41626
-    },
-    {
-      "path": "list_of_modifiers.md",
-      "sha256": "a3dd3191ee1f6b7e5fb57f05033b2d044e46c236cfb57ac59b4f95224e95ed40",
-      "bytes": 94018
+      "sha256": "c97f425b01d030a4ae3762d6cf6e1e038fd1e5b65b8cefd1f087b5249cc153ea",
+      "bytes": 42149
     },
     {
       "path": "localisation.md",
-      "sha256": "04aef4d1598a5b679475eef85bfe09db894d586f9bb215f17b76eab7b674bda2",
-      "bytes": 77993
+      "sha256": "fe845c5f8a29ce5d35f1b45001df7265831f0bb103f7e953d840cc6ace2ac43d",
+      "bytes": 78406
     },
     {
       "path": "map_modding.md",
-      "sha256": "8bf48bcbf21800323f3c41e36f8026dbbb6a9752d63c9cf2844571271c30d95e",
-      "bytes": 94866
+      "sha256": "ef834ed8b3100a50e3e08e114aee5c74eee2832113f7a387a9f2256d94e982a6",
+      "bytes": 94862
     },
     {
       "path": "map_mode_modding.md",
-      "sha256": "73b0e045833bc38a08bc58a26ed3de763a5d8b8ede93e7f1e7611e4e58a0c441",
-      "bytes": 10496
+      "sha256": "eacb1fb77177230e0376b9cff34e10ead9936689ee48a772866c8a774c644a30",
+      "bytes": 10672
     },
     {
       "path": "military_industrial_organization_modding.md",
-      "sha256": "ab39f894aca8727bdbd89b6c5b17d49363cb3522c7d68ebf483598f3fdfc071e",
-      "bytes": 54276
+      "sha256": "eb08ee3841b251268d2da6ff95f7c7556457d7b3772727b87338fd90384183bb",
+      "bytes": 54501
     },
     {
       "path": "mod_structure.md",
-      "sha256": "c753d2ce3cef4782121c525eed56748a203502dd07f3c59d689ddfe699592b6d",
-      "bytes": 26953
+      "sha256": "99b381a3350d1f0f65c33c0cc08b175fe3ba474b0a962f63a6b5296b96043305",
+      "bytes": 27019
     },
     {
       "path": "modding.md",
-      "sha256": "3eb086d081f2bfb2ef8037106de30a3bcbc6ed36e82c960576327c9223b34073",
-      "bytes": 86882
+      "sha256": "d4fc2fddb7afbce098b7530d5174fe86f97795dec26e3b4c573cd0602027621d",
+      "bytes": 87009
     },
     {
       "path": "modifiers.md",
-      "sha256": "72d88d203368f97b929ec4538e3dc892685b315e82e1b0afe6f4be2db44d5593",
-      "bytes": 174630
-    },
-    {
-      "path": "mods.md",
-      "sha256": "b56b57f74138b4f3bcc1f89677d40bfb789cf5241669efc11e7c3a3485296960",
-      "bytes": 2511
+      "sha256": "123e09998c5f6c45670719df52a38dcd4c970ff744f498db09a23dd39697cb6a",
+      "bytes": 174783
     },
     {
       "path": "music_modding.md",
-      "sha256": "6fd0f6cc16eb1521cb59af2bc62f3f436455a1a48c2bc87fb11c1e9db55dee2e",
-      "bytes": 9785
+      "sha256": "6b33d75f616778388f0d9e57fba43c0ff503a15da52dfb6547f205c4696b75ad",
+      "bytes": 9906
     },
     {
       "path": "namelist_modding.md",
-      "sha256": "8f053d08185d08d59d86e937653a68400a9a8a6495b7be9e9d4aac72454fa3b6",
-      "bytes": 12191
+      "sha256": "590e77be3191f5f73fb6de95f9a1bf5ad36c8289d44733343b41dbd11ce7018b",
+      "bytes": 12193
     },
     {
       "path": "national_focus_modding.md",
-      "sha256": "196264a13b00eaf229a7a6fada641146bdbe5a5f0d372557ae4ef61f5aae9543",
-      "bytes": 99638
+      "sha256": "74f2a5224a09d93991367c21a06c78c4af65ec6d9d3fb418cc110003dee68bb9",
+      "bytes": 99828
     },
     {
       "path": "nudger.md",
-      "sha256": "449149b6dc661c1c6a2ec467936a4ba7371d344f1ce6894aeeff25d8204695f4",
-      "bytes": 32335
+      "sha256": "29e144359726f87f1dedb305d6b5fdf33389c9cec27c44884e9599713e498633",
+      "bytes": 32346
     },
     {
       "path": "occupation_and_resistance_modding.md",
-      "sha256": "bd87613848bafa90493390ad0330767f91792e63f0661f481deaeb7e0482f7e9",
-      "bytes": 27505
+      "sha256": "9e04db7349cb2a8118b015d7b61d5284e7da5a89d6ae323805a16ff0527d90e6",
+      "bytes": 27493
     },
     {
       "path": "on_actions.md",
-      "sha256": "8a7021ccd9a973cfaf28e33563ff8537fbe8d29b8611f64320ac7bc18d50981b",
-      "bytes": 46410
+      "sha256": "f17dec96a1ed6c251b6c4a3fd782975750348f1b15a4446c2c53f7f3b7d9bf62",
+      "bytes": 46692
     },
     {
       "path": "particle_modding.md",
-      "sha256": "4e308e246530dd5ae07fb5d7849a80a160b5881a30dfe04a7e94357e697c4114",
-      "bytes": 11094
+      "sha256": "40f420c83a358c0f853f3b662575acb64f4271a7ac46dab8ebec48cdec8693c1",
+      "bytes": 11107
     },
     {
       "path": "peace_conference_modding.md",
-      "sha256": "7be4e277e8889bae2dbb99848ef94af59cd465d2589d3d6f823bce448b1afd1d",
-      "bytes": 36824
+      "sha256": "23ebd49ebd80a26bba86bc3248d70f05ab15dbbc34f9289c2ce532ca734504b1",
+      "bytes": 36448
     },
     {
       "path": "portrait_modding.md",
-      "sha256": "e7993be4f18416af37385247bf4c08e8817e3855df0dc89a1d61251a4544a1a7",
-      "bytes": 7185
+      "sha256": "fc3b6904432cb4d410428ebb8d021a76ac0999ec5847cac34aea0df8945bc707",
+      "bytes": 7201
     },
     {
       "path": "posteffect_modding.md",
-      "sha256": "e428e96290403fd2e9776eca9e86071da07af44d0040b4d31c70a6f577f8c3a1",
-      "bytes": 8414
+      "sha256": "9f9c60f246de7961b51925a2dfa4b71b3ac1bbd167c831ef9e41a14a6d588218",
+      "bytes": 8241
     },
     {
       "path": "raid_modding.md",
-      "sha256": "bf93430fc2af038497efac896f35013ebf4d683ce39c841a088059e2fe2bfd4c",
-      "bytes": 42453
+      "sha256": "d8b6eb1c9823480535deb35f46395e9f3494bf87bfd3d76a317297d6a9ef8b9a",
+      "bytes": 42243
     },
     {
       "path": "resources_modding.md",
-      "sha256": "8a7bb4676e6ef7c453ebb7e368bf839beb7b359ab41ca0bed9d98ce34614fbba",
-      "bytes": 9028
+      "sha256": "246a67b3b8d933f09dea0b40e1adae2ecd84d5629c3223db46659e7d3afceda4",
+      "bytes": 9063
     },
     {
       "path": "scopes.md",
-      "sha256": "6fb5c23ae3ea2d6ef2b273d9fa74b6fc91d56126dc1423c371b4ca11b6556903",
-      "bytes": 80243
+      "sha256": "1ebe6c20793b5962ad1d7a5514ea015030290cc005609f8919f85eacd5d51696",
+      "bytes": 80719
     },
     {
       "path": "script_constant_modding.md",
-      "sha256": "cafa1532f431db65ac690e1e6e4f321430f7a49dfc800d412668a9fdbf0b6dee",
+      "sha256": "23f209e54d6911b8b51b35b7a55823aa7bc0a5275908f79b9b8b51267e7d624a",
       "bytes": 16308
     },
     {
       "path": "scripted_gui_modding.md",
-      "sha256": "856c86be1e0ab3b0bd34a93edabd6e11dca9525e455e7c76ee3f374eeada9ab5",
-      "bytes": 38038
+      "sha256": "0d20215bd3e6ed6361602eafb6ea6e343b3cfd28ed93fe7c538d59f67e1ac05f",
+      "bytes": 38342
     },
     {
       "path": "sound_modding.md",
-      "sha256": "b284342c474eeb343feffc97bd046ee21fac6d754fbe4125c4c5919ec32b7747",
-      "bytes": 11179
+      "sha256": "f588ae9fdb4cf9bf7b5518932e53b02bc3a462893887fa16bf55a434d64cc9d6",
+      "bytes": 11251
     },
     {
       "path": "special_project_modding.md",
-      "sha256": "18cf155a65bd5a6a7ca9bf18c63f44a8e50df10ffe4c470decdf57653c757575",
-      "bytes": 52432
+      "sha256": "6a4bf2ef65f85cbca96522964ee8d18eceeb08766a2dda33823360253aa6598c",
+      "bytes": 52129
     },
     {
       "path": "state_modding.md",
-      "sha256": "38bf8af7600716e94d8cf723cff5b2b059e7d179e29b4f90df453258b0e755ce",
-      "bytes": 35530
+      "sha256": "e6daceb045afe19fdc1a202493bc68f7ef7a6bbbcecad0e9ade1a428f2bd815f",
+      "bytes": 35563
     },
     {
       "path": "strategic_region_modding.md",
-      "sha256": "7bb15767557046f110d976be3d14d4f01861ec58d2d7031d68bab9a09e8d8d2b",
-      "bytes": 8771
+      "sha256": "c422eeb9472d2dce313cff7eca39d57b21d8a7f341bc08bfc66dff6f16e889a8",
+      "bytes": 9089
     },
     {
       "path": "supply_areas_modding.md",
-      "sha256": "74375d9208fa47983dc7ee183aaab3b418a07f942daa1e76cd9a7e8fe9f1e3bd",
-      "bytes": 5169
+      "sha256": "2bd31f592100e6e9a1f2da09a5c1b3e4dffca3c32127a924d51d2d64faf9613d",
+      "bytes": 5294
     },
     {
       "path": "technology_modding.md",
-      "sha256": "da0719dbe76a15c87a514633f8c80fe39041f0a317ae5cfc9a0cdf0c0d7bbf74",
-      "bytes": 66668
+      "sha256": "96d776bc752db2e50244442f972590fedb3ee8cee689ad9ce6f1ee60b0f1c0d1",
+      "bytes": 66713
     },
     {
       "path": "triggers.md",
-      "sha256": "7d6088eca325c9f7ce0db25b01452976ed4cce4f70f563a4b5f33cf8df7ccd33",
-      "bytes": 221524
+      "sha256": "065561a9d0375434b27f88c8c4720a0a4f644ae4828aef5d113d3fc50389d00d",
+      "bytes": 223073
     },
     {
       "path": "troubleshooting.md",
-      "sha256": "65615ab07d88dc9763c61dc6368049745dec2cb0bb04fae606b4d839ce72ca87",
-      "bytes": 40167
+      "sha256": "6428747a67e55c47dc7ca81b7f1e2fda822b8a81ff48600eb5d576dedf2abdee",
+      "bytes": 40141
     },
     {
       "path": "unit_modding.md",
-      "sha256": "197eb9adc03cd0b360fda4dd82161450381f2f4e6cc28d092b1c34076fc2e039",
-      "bytes": 29091
+      "sha256": "693a6774173d1298669ed3b1b9f033c5e723bd843012ae56d4c2223e6c8bf9ab",
+      "bytes": 29954
     }
   ]
 }

@@ -152,7 +152,7 @@ export const commonBlind2Cases: DiscoveryCase[] = [
     kind: 'question',
     answers: [
       { file: 'modifiers_documentation.md', line: /^## attrition$/u },
-      { file: 'list_of_modifiers.md', line: /^\| attrition \|/u },
+      { file: 'modifiers.md', line: /^\| attrition \|/u },
     ],
   },
   {
@@ -160,7 +160,7 @@ export const commonBlind2Cases: DiscoveryCase[] = [
     kind: 'question',
     answers: [
       { file: 'modifiers_documentation.md', line: /^## offensive_war_stability_factor$/u },
-      { file: 'list_of_modifiers.md', line: /^\| offensive_war_stability_factor \|/u },
+      { file: 'modifiers.md', line: /^\| offensive_war_stability_factor \|/u },
     ],
   },
   {
@@ -168,7 +168,7 @@ export const commonBlind2Cases: DiscoveryCase[] = [
     kind: 'question',
     answers: [
       { file: 'modifiers_documentation.md', line: /^## production_speed_buildings_factor$/u },
-      { file: 'list_of_modifiers.md', line: /^\| production_speed_buildings_factor \|/u },
+      { file: 'modifiers.md', line: /^\| production_speed_buildings_factor \|/u },
     ],
   },
   {
@@ -176,7 +176,7 @@ export const commonBlind2Cases: DiscoveryCase[] = [
     kind: 'question',
     answers: [
       { file: 'modifiers_documentation.md', line: /^## land_reinforce_rate$/u },
-      { file: 'list_of_modifiers.md', line: /^\| land_reinforce_rate \|/u },
+      { file: 'modifiers.md', line: /^\| land_reinforce_rate \|/u },
     ],
   },
   {

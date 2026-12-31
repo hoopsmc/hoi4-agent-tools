@@ -1371,6 +1371,22 @@ function fullImage(render: GuiRenderResult): GuiRenderResult['images'][number] {
   return image;
 }
 
+/** Name the omitted files in the message: a reply over the wire budget drops diagnostic details. */
+function svgOmittedMessage(omitted: readonly string[]): string {
+  // Truncated replies keep the first 300 characters of a message.
+  const text = (shown: number): string => {
+    const rest = omitted.length - shown;
+    const names =
+      shown === 0
+        ? `${rest} files`
+        : `${omitted.slice(0, shown).join(', ')}${rest === 0 ? '' : ` and ${rest} more`}`;
+    return `SVGs left out over the artifact byte limit: ${names}. The PNGs and layout are available.`;
+  };
+  let shown = 0;
+  while (shown < omitted.length && text(shown + 1).length <= 300) shown += 1;
+  return text(shown);
+}
+
 /** Discard the fewest SVGs needed to keep the pictures and the machine-readable evidence. */
 function fitGuiArtifactBatch(
   writes: ArtifactWrite[],
@@ -1389,7 +1405,7 @@ function fitGuiArtifactBatch(
     code: 'GUI_SVG_OMITTED',
     severity: 'warning',
     category: 'rendering',
-    message: 'The render exceeded the artifact byte limit. The PNGs and layout are available.',
+    message: svgOmittedMessage([]),
     details: { omitted, maximumBytes: limit },
   };
   validation.diagnostics.unshift(warning);
@@ -1397,6 +1413,7 @@ function fitGuiArtifactBatch(
     omitted.push(write.name);
     omitted.sort(compareCodeUnits);
     total -= bytes + Buffer.byteLength(report.content);
+    warning.message = svgOmittedMessage(omitted);
     report.content = `${canonicalJson(validation)}\n`;
     total += Buffer.byteLength(report.content);
     if (total <= limit) break;
