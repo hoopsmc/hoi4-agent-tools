@@ -146,6 +146,7 @@ describe('generated scenario to production GUI render', () => {
         message: 'Missing sprite '.repeat(40),
       })),
     ];
+    oversized.data = { filler: 'x'.repeat(40_000) };
     const cut = JSON.stringify(toolResult(oversized).structuredContent);
     expect(cut).toContain('MCP_RESPONSE_TRUNCATED');
     for (const { name } of omitted) expect(cut).toContain(name);
