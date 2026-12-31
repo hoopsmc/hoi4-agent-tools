@@ -1,0 +1,1 @@
+- The docs pack is pinned to the modding kit's wiki with every page reviewed on HOI4 1.20.3: 61 pages, with original guidance for defines and without three stale or duplicate pages.
