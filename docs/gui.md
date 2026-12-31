@@ -91,7 +91,7 @@ The template's slider and end-button roles are engine-owned compound controls, s
 Each attachment has independent instance IDs and source provenance even when multiple containers reuse one template.
 The renderer measures direct content bounds and populated grid/list rows, retaining declared list bounds as a minimum, clamps scroll offsets, and applies `autohide_scrollbars`.
 A nested container contributes its declared bounds rather than the overflowing artwork of its descendants.
-Margins inset the scrolling clip without adding layout padding; attached scrollbars anchor to the outer window, and children wholly inside a fixed border remain stationary.
+Margins inset the scrolling clip and the origin of the contents. Attached scrollbars anchor to the outer window, and children wholly inside a fixed border remain stationary.
 Clipping is resolved after scroll positioning, so off-screen content can scroll into view and nested scrolling retains the correct ancestor boundaries.
 Visible orthogonal scrollbars reserve their anchored gutters to avoid overlapping end controls.
 Native corner-space behavior still needs matching in-game reference qualification; synthetic non-overlap checks alone do not establish engine parity.
@@ -100,6 +100,9 @@ Supply `values["container.scrollX"]` and `values["container.scrollY"]` in native
 The existing `scrollOffsets` map remains a vertical-offset shorthand, including names with row-instance suffixes.
 `minimum-value` and `maximum-value` scenarios sample content endpoints.
 The scene element's `scroll` record exposes its viewport, measured content dimensions, applied offsets and maximum offsets in output pixels after UI scaling.
+Each moving descendant names its nearest `scrollHost` by instance ID and name. Its `tracks` list gives the axis, instance ID, clipped rectangle and visibility of each resolved track. Fixed controls in the margin do not inherit that host.
+
+In the layout JSON, `scene.elements[].state` is the effective preview state, including a disabled control overriding a requested selection. A visible label can also have `text.backgroundSamples`. Each sample gives full-image coordinates `x` and `y`, an `rgb` array and `alpha` from 0 to 255. The renderer samples the composed artwork without text, inline text icons or the tooltip. It takes up to three pixels across each of the first, middle and last lines, inside the visible part of the line. A transparent pixel has no known background colour. Samples are omitted if the extra raster would exceed the render budget. These samples describe the offline preview and do not determine whether a label passes a contrast threshold.
 Missing, wrong-axis, duplicate or privately scoped scrollbar references, nonpositive viewport sizes and explicitly unclipped containers produce findings rather than invented templates. An attached scrollbar establishes a clipped viewport by default, without requiring a decorative background; explicit `clipping = no` is diagnosed. A public template remains usable when an unrelated private child has the same name.
 
 Native `dropDownBoxType` controls retain their `expandButton` and `expandedWindow` children. Expanded panels default to closed. Set `scenario.values["dropdown_name.expanded"] = true` to open one dropdown at its settled `show_position`; explicit panel visibility also works. A panel source ID can distinguish repeated `expanded_window` names. Its background, descendants, clipping and attached scrollbar share the panel's visibility. Animation between open and closed positions is not simulated.

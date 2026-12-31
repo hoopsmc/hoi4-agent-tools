@@ -2,6 +2,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { SymbolIndex } from '../../src/hoi4_agent_tools/core/index.js';
 import { sha256Bytes } from '../../src/hoi4_agent_tools/core/canonical.js';
+import { RenderBudget } from '../../src/hoi4_agent_tools/core/render-budget.js';
 import type { ScannedFile } from '../../src/hoi4_agent_tools/core/scanner.js';
 import { buildGuiScene } from '../../src/hoi4_agent_tools/gui/layout.js';
 import { buildGuiSourceGraph } from '../../src/hoi4_agent_tools/gui/source-graph.js';
@@ -83,6 +84,55 @@ async function sceneFor(files: ScannedFile[], scenario: Record<string, unknown> 
 }
 
 describe('native container scrolling', () => {
+  it('reports the artwork under a scrolled label and its actual track in the layout', async () => {
+    const files = await fixture(`containerWindowType = {
+      name = "viewport" position = { x = 20 y = 30 } size = { width = 100 height = 80 }
+      background = { name = "panel" spriteType = "GFX_tile" }
+      margin = { top = 5 bottom = 5 } verticalScrollbar = "vertical"
+      buttonType = { name = "fixed" position = { x = 0 y = -5 } size = { width = 50 height = 4 } }
+      containerWindowType = { name = "rows" size = { width = 80 height = 160 }
+        instantTextBoxType = { name = "above" size = { width = 75 height = 20 } text = "Offscreen" }
+        instantTextBoxType = { name = "label" position = { x = 4 y = 110 } size = { width = 75 height = 20 } text = "Label" }
+      }
+    }`);
+    const scene = await sceneFor(files, {
+      scrollOffsets: { viewport: 90 },
+      elementStates: { fixed: 'selected' },
+    });
+    const { layoutJson } = await renderGuiScene(scene);
+    const {
+      scene: { elements },
+    } = JSON.parse(layoutJson) as {
+      scene: {
+        elements: Array<{
+          name: string;
+          state: string;
+          scrollHost?: unknown;
+          rect: { y: number };
+          text?: { backgroundSamples?: Array<{ y: number }> };
+        }>;
+      };
+    };
+    const label = elements.find(({ name }) => name === 'label')!;
+    expect(label.scrollHost).toMatchObject({
+      name: 'viewport',
+      tracks: [{ axis: 'vertical', visible: true, rect: { x: 110, y: 43, width: 4, height: 55 } }],
+    });
+    expect(label.text?.backgroundSamples).toHaveLength(3);
+    for (const pixel of label.text!.backgroundSamples!) {
+      expect(pixel).toMatchObject({ rgb: [16, 32, 48], alpha: 255 });
+      expect(pixel.y).toBeGreaterThanOrEqual(label.rect.y);
+    }
+    const fixed = elements.find(({ name }) => name === 'fixed')!;
+    expect(fixed.state).toBe('selected');
+    expect(fixed.scrollHost).toBeUndefined();
+    expect(elements.find(({ name }) => name === 'above')!.text!.backgroundSamples).toBeUndefined();
+    const limited = new RenderBudget({ maximumDistinctRasterOperations: 5 });
+    const requested = await renderGuiScene(scene, undefined, undefined, limited);
+    expect(requested.images).toHaveLength(5);
+    expect(requested.layoutJson).not.toContain('backgroundSamples');
+  });
+
   it.each(['clipping = yes', ''])(
     'scrolls a background-free container (%s) and ignores private namesakes of a public template',
     async (clipping) => {
