@@ -9,7 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="https://hoi4factory.app"><img alt="Website" src="https://img.shields.io/badge/Website-hoi4factory.app-1f6feb"></a>
+  <a href="https://hoi4factory.app"><img src="https://hoi4factory.app/img/workshop/cards/website.gif" width="100%" alt="HOI4 Factory website · Tools, downloads and tutorials"></a>
+</p>
+
+<p align="center">
   <a href="https://www.npmjs.com/package/hoi4-agent-tools"><img alt="npm" src="https://img.shields.io/npm/v/hoi4-agent-tools"></a>
   <a href="https://nodejs.org/"><img alt="Node.js" src="https://img.shields.io/node/v/hoi4-agent-tools"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/npm/l/hoi4-agent-tools"></a>
@@ -21,7 +24,8 @@
 </p>
 
 <p align="center">
-  <a href="https://hoi4factory.app">Website</a> ·
+  <a href="https://hoi4factory.app/wiki/tools/agent-tools">Agent Tools wiki</a> ·
+  <a href="#hoi4-factory-tools">Compare tools</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="https://www.npmjs.com/package/hoi4-agent-tools">npm</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
@@ -29,27 +33,24 @@
   <a href="SECURITY.md">Security</a>
 </p>
 
+Use [HOI4 Agentic Setup](#quick-start) to connect Agent Tools to your coding client. Your agent can add a branch to a focus tree and check its prerequisites, or [draw a coastline from a reference image](docs/map.md). Both previews come from mod files. You can inspect the Harbor Republic’s new focuses and the island’s coastline before starting the game.
+
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=Dd36E_NK4rQ"><img src="https://raw.githubusercontent.com/hoopsmc/hoi4-agent-tools/main/docs/images/agent-tools-demo-thumbnail.png" alt="Watch the HOI4 Agent Tools demo"></a>
+  <a href="https://hoi4factory.app/blog/hoi4-agent-tools/loop-tree.mp4"><img width="38%" src="https://hoi4factory.app/img/workshop/focus-tree.gif" alt="The Harbor Republic focus tree grows a branch at a time"></a>
+  <a href="https://hoi4factory.app/blog/hoi4-agent-tools/loop-map.mp4"><img width="60%" src="https://hoi4factory.app/img/workshop/map.gif" alt="A new island appears off the coast in a preview of the map files"></a>
 </p>
-
-Make focus trees, events and decisions. Edit maps and generate a new world. Preview windows, trees and maps, find the right rule in the docs, fix broken script and balance AI choices.
-
-## What it does
-
-Your agent can build and edit focus trees, events, decisions and maps, and generate a new world from a reference image ([map guide](docs/map.md)).
-It previews focus trees, technology folders, windows and maps, finds the right rule in the game's documentation, fixes broken script and tunes AI choices.
-You describe what you want; the agent picks the right tools.
-
-**Website:** [hoi4factory.app](https://hoi4factory.app) has the downloads, the [docs](https://docs.hoi4factory.app) and every other HOI4 Factory tool.
 
 ## Quick start
 
 ### Recommended: HOI4 Agentic Setup
 
-1. Download **[HOI4 Agentic Setup](https://hoi4factory.app)** from the website (Windows, macOS and Linux), or open it [in your browser](https://hoi4factory.app/setup/).
+1. [Download desktop Setup](https://hoi4factory.app/downloads) for Windows, Apple silicon Macs or Linux x64. If you use the [browser edition](https://hoi4factory.app/setup/), export your project and follow the [manual installation steps](#manual-install).
 2. Create a mod or import an existing one, and pick your coding client. Setup installs Agent Tools, registers it with the client and keeps it updated, together with the rest of the kit.
-3. Open the mod in your coding client and describe what you want to build or fix.
+3. Open the mod in your coding client.
+
+<p align="center">
+  <a href="https://discord.gg/rAXesGcT2t"><img src="https://hoi4factory.app/img/workshop/cards/discord.gif" width="100%" alt="Join the HOI4 Factory Discord"></a>
+</p>
 
 ### Manual install
 
@@ -74,15 +75,16 @@ Agent Tools is an MCP server: a program your AI coding agent starts and calls fo
    As printed, the entry lists the 13 core tools (documentation, script checks, localisation and skills). Add only the profile your work needs, because every listed tool costs context on every turn. For the world map, add `"env": { "HOI4_AGENT_TOOLS_PROFILES": "core,map" }` to the JSON server entry, or `HOI4_AGENT_TOOLS_PROFILES = "core,map"` inside the Codex `env` table. For the focus, event, GUI, technology and decision editors, use `core,advanced`. Use `all` only in a client that loads tool definitions on demand, such as Claude Code with tool search, because `all` lists the definition of every tool ([tool profiles](docs/setup.md#choose-tool-profiles)).
 
 4. Open your mod folder as the agent's workspace.
-5. Check that it works: ask the agent to run `hoi4.mod_health` on your mod. It checks the whole mod in up to a minute and lists the problems that matter most, each with its fix. If the tool is missing, restart the client so it reads the new configuration.
-6. Tell the agent what you want to build or fix.
+
+The `hoi4.mod_health` tool checks the whole mod in up to a minute and lists the most important problems with a fix for each. If the tool is missing, restart the client so it reads the new configuration.
 
 The [setup guide](docs/setup.md) covers several mods, explicit game paths, local wiki snapshots and troubleshooting with `--discover` and `--diagnose`.
 
-[Watch the Agent Tools demo](https://www.youtube.com/watch?v=Dd36E_NK4rQ). Downloads and docs for all HOI4 Factory tools are on [hoi4factory.app](https://hoi4factory.app).
-Part of the HOI4 modding toolkit with [Agentic HOI4 Modding](https://github.com/hoopsmc/Agentic-HOI4-Modding) (skills and instructions for your agent) and [HOI4 Live Tools](https://github.com/hoopsmc/HOI4-Live-Tools) (testing in the running game, on Windows and macOS).
-
 ## Examples
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=Dd36E_NK4rQ"><img src="https://raw.githubusercontent.com/hoopsmc/hoi4-agent-tools/main/docs/images/agent-tools-demo-thumbnail.png" alt="Watch the HOI4 Agent Tools demo"></a>
+</p>
 
 [![A large focus tree rendered from mod source](docs/images/comparisons/holy-realm-mcp.png)](docs/images/comparisons/holy-realm-mcp.png)
 
@@ -94,9 +96,16 @@ Each pair shows a capture from the game next to the server's preview of the same
 | [![Infantry technology folder in game](docs/images/comparisons/infantry-ingame.png)](docs/images/comparisons/infantry-ingame.png)      | [![Infantry technology folder preview](docs/images/comparisons/infantry-mcp.png)](docs/images/comparisons/infantry-mcp.png)      |
 | [![Video options in game](docs/images/comparisons/gui/options-video-ingame.png)](docs/images/comparisons/gui/options-video-ingame.png) | [![Video options preview](docs/images/comparisons/gui/options-video-mcp.png)](docs/images/comparisons/gui/options-video-mcp.png) |
 
+<p align="center">
+  <img src="https://hoi4factory.app/img/workshop/zin-map.gif" width="58%" alt="Terrain and borders on the ZIN map">
+  <img src="https://hoi4factory.app/img/workshop/zin-tree.gif" width="40%" alt="A focus tree in ZIN">
+</p>
+
+The [ZIN article](https://hoi4factory.app/blog/how-zin-is-built/) follows the map from its source files into the game. The two clips show the terrain and borders alongside a focus tree.
+
 See more in the [examples gallery](docs/examples.md).
 
-## Tools
+## MCP tool profiles
 
 The server gives your agent previews, documentation, script analysis and editing tools.
 The agent combines them with its file editor to build events and decisions, repair scripts and adjust AI weights.
@@ -117,26 +126,26 @@ Started inside a mod folder, the server needs no configuration file.
 For remote or shared use, `hoi4-agent-tools-http` serves the same tools over HTTP with tokens or OAuth.
 See the [configuration reference](docs/configuration.md) and the [HTTP guide](docs/http.md).
 
-## Part of the Agentic HOI4 Modding workflow
+## HOI4 Factory tools
 
-Agent Tools comes with [HOI4 Agentic Setup](https://github.com/hoopsmc/HOI4-Mod-Setup) and the [Agentic HOI4 Modding](https://github.com/hoopsmc/Agentic-HOI4-Modding) kit. Two newer tools work beside it:
-
-<table>
-  <tr>
-    <td>
-      <b><a href="https://github.com/hoopsmc/hoi4-script-extender">HOI4 Script Extender</a></b><br>
-      Lets mods react to battles, close borders and change the ground with ordinary script. Windows, open beta 1.20.3.
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <b><a href="https://github.com/hoopsmc/hoi4-blender-tools">HOI4 Blender Tools</a></b><br>
-      Open, edit, check and export the game's models and animations in Blender.
-    </td>
-  </tr>
-</table>
+| Tool                                                                            | What it does                                                             | How to get it                                                                                            |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| [HOI4 Agentic Setup](https://github.com/hoopsmc/HOI4-Mod-Setup)                 | Creates a mod or updates an existing project.                            | [Desktop app](https://hoi4factory.app/downloads) or [browser ZIP export](https://hoi4factory.app/setup/) |
+| [Agentic HOI4 Modding](https://github.com/hoopsmc/Agentic-HOI4-Modding)         | Gives a coding agent HOI4 skills, specialist agents and an offline wiki. | Desktop or browser Setup                                                                                 |
+| [HOI4 Agent Tools](https://github.com/hoopsmc/hoi4-agent-tools)                 | Checks scripts and previews focus trees, maps and interfaces.            | Desktop Setup                                                                                            |
+| [HOI4 Imagegen](https://github.com/hoopsmc/hoi4-imagegen-mcp)                   | Makes icons, flags and event art in game formats.                        | Desktop Setup                                                                                            |
+| [HOI4 Portraits for ComfyUI](https://github.com/hoopsmc/comfyui-hoi4-portraits) | Turns reference photos into painted leader portraits.                    | Desktop Setup with ComfyUI or RunPod                                                                     |
+| [HOI4 Blender Tools](https://github.com/hoopsmc/hoi4-blender-tools)             | Imports, checks and exports models and animations.                       | Desktop Setup’s 3D workflow or separate add-on                                                           |
+| [HOI4 Live Tools](https://github.com/hoopsmc/HOI4-Live-Tools)                   | Lets an agent playtest a mod in the running game.                        | Desktop Setup on Windows and macOS. Separate Linux reader                                                |
+| [HOI4 Script Extender](https://github.com/hoopsmc/hoi4-script-extender)         | Lets scripts react to battles and change terrain.                        | [Downloads and supported platforms](https://github.com/hoopsmc/hoi4-script-extender/releases/latest)     |
+| [HOI4 Engine Accelerator](https://github.com/hoopsmc/hoi4-engine-accelerator)   | Explores faster simulation for playtests.                                | Experimental, no release yet                                                                             |
+| [ChaosX Bot](https://github.com/hoopsmc/chaosx-discord-bot)                     | Answers questions about Chaos Redux and Factory tools in Discord.        | Separate Discord bot                                                                                     |
 
 ## Documentation
+
+<p align="center">
+  <a href="https://docs.hoi4factory.app/hoi4-agent-tools/"><img src="https://hoi4factory.app/img/workshop/cards/docs.gif" width="100%" alt="Open the hoi4-agent-tools documentation"></a>
+</p>
 
 - [Setup](docs/setup.md) and [configuration](docs/configuration.md)
 - [Examples](docs/examples.md) and [tool reference](docs/tools.md)
