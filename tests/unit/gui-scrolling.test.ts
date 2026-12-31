@@ -146,12 +146,16 @@ describe('native container scrolling', () => {
       scene: { elements },
     } = JSON.parse(layoutJson) as {
       scene: {
-        elements: Array<{ name: string; text?: { backgroundSamples?: Array<{ rgb: number[] }> } }>;
+        elements: Array<{
+          name: string;
+          text?: { backgroundSamples?: Array<{ x: number; y: number; rgb: number[] }> };
+        }>;
       };
     };
     const samples = elements.find(({ name }) => name === 'label')!.text!.backgroundSamples!;
-    expect(samples.length).toBeGreaterThan(0);
-    expect(samples.length).toBeLessThan(3);
+    expect(samples).toHaveLength(5);
+    // The badge covers x 65 to 74 on the first line, y 30 to 39.
+    expect(samples.filter(({ x, y }) => x >= 65 && x < 75 && y >= 30 && y < 40)).toEqual([]);
     for (const sample of samples) expect(sample.rgb).toEqual([16, 32, 48]);
   });
 
