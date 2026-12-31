@@ -668,6 +668,7 @@ fn validate_states_and_regions(index: &MapIndex, out: &mut Findings) {
                 );
             }
         }
+        validate_building_slots(index, state, out);
     }
     for definition in &index.definitions {
         if definition.id == 0 {
