@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 4.26.1 - 2027-01-01
+
+- An empty `prerequisite = {}` is now the warning `FOCUS_PREREQUISITE_GROUP_EMPTY`. The base game has one itself. It was an error, so `hoi4.focus_render` called the picture of the base game's Vichy France tree incomplete, and a scenario kept such a focus locked. A prerequisite group that is not an OR group stays an error.
+- `FOCUS_LAYOUT_EXCLUSIVE_LINE_THROUGH_NODE` flags unrelated focuses in the path of the line between two mutually exclusive focuses on the same row. It is a warning, or a note when an `offset` or `allow_branch` decides whether they meet.
+- On Windows and Linux a job can wait up to ten minutes for memory before starting a new worker. The threshold is the smaller of the worker heap limit and 3 GiB, plus 1 GiB, capped at a quarter of physical memory. Idle workers exit when free memory drops below 4 GiB or a quarter of physical memory, whichever is smaller.
+- Automatic mod selection now stops before falling back to another registered mod, even with a `defaultWorkspace`. The error names the unregistered mod and asks you to add its parent folder to `modRoots`.
+
 ## 4.26.0 - 2026-12-31
 
 - The docs pack is pinned to the modding kit's wiki with every page reviewed on HOI4 1.20.3: 61 pages, with original guidance for defines and without three stale or duplicate pages.
