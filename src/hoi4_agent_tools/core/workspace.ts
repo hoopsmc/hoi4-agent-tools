@@ -807,9 +807,9 @@ export class WorkspaceResolver {
       );
     }
     const unregistered = enclosingModFolder(canonicalDirectory);
-    const fallback = this.fallbackWorkspaceId(workspaces, unregistered === undefined);
-    if (fallback !== undefined) return fallback;
     if (unregistered !== undefined) throw unregisteredMod(unregistered, workspaces.length);
+    const fallback = this.fallbackWorkspaceId(workspaces);
+    if (fallback !== undefined) return fallback;
     throw new ServiceError(
       'WORKSPACE_CONTEXT_REQUIRED',
       `The MCP working directory does not identify one writable mod workspace. ${WORKSPACE_CONTEXT_FIX}`,
@@ -838,9 +838,9 @@ export class WorkspaceResolver {
       const unregistered = canonicalRoots
         .map((rootPath) => enclosingModFolder(rootPath))
         .find((folder) => folder !== undefined);
-      const fallback = this.fallbackWorkspaceId(workspaces, unregistered === undefined);
-      if (fallback !== undefined) return fallback;
       if (unregistered !== undefined) throw unregisteredMod(unregistered, workspaces.length);
+      const fallback = this.fallbackWorkspaceId(workspaces);
+      if (fallback !== undefined) return fallback;
       throw new ServiceError(
         'WORKSPACE_CONTEXT_NOT_FOUND',
         workspaces.length === 0
@@ -858,20 +858,17 @@ export class WorkspaceResolver {
 
   /**
    * The mod used when neither the client roots nor the working directory name one: the
-   * configured default when the caller may use it, else the only mod the caller can see. A caller
-   * inside another mod that is not registered does not mean that only mod (`guess` false).
+   * configured default when the caller may use it, else the only mod the caller can see. It
+   * is only for callers outside every mod: one inside an unregistered mod is refused before.
    */
-  private fallbackWorkspaceId(
-    workspaces: readonly ResolvedWorkspace[],
-    guess: boolean,
-  ): string | undefined {
+  private fallbackWorkspaceId(workspaces: readonly ResolvedWorkspace[]): string | undefined {
     if (
       this.#defaultWorkspaceId !== undefined &&
       workspaces.some(({ id }) => id === this.#defaultWorkspaceId)
     ) {
       return this.#defaultWorkspaceId;
     }
-    return guess && workspaces.length === 1 ? workspaces[0]!.id : undefined;
+    return workspaces.length === 1 ? workspaces[0]!.id : undefined;
   }
 
   /** Find one mod containing an existing source path when a stale client root selected another mod. */

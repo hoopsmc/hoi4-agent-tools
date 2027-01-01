@@ -78,7 +78,7 @@ When the client does not supply roots, the server uses its own working directory
 - Otherwise the call fails with `WORKSPACE_CONTEXT_REQUIRED`, with the same `modFolders` and `fix`.
 - With no mod workspace at all, the call fails with `WORKSPACE_CONTEXT_NOT_FOUND`.
 
-When a client root or the working directory lies in a mod that is not registered (a folder with a `descriptor.mod`), only `defaultWorkspace` still applies. Otherwise the call fails with `WORKSPACE_CONTEXT_NOT_FOUND`, `unregisteredModFolder` names that mod, and `fix` says to add its parent folder to `modRoots`. No other mod is suggested or used.
+When a client root or the working directory lies in a mod that is not registered (a folder with a `descriptor.mod`), the call fails with `WORKSPACE_CONTEXT_NOT_FOUND`, `unregisteredModFolder` names that mod, and `fix` says to add its parent folder to `modRoots`. No other mod is suggested or used, not even the `defaultWorkspace`, which is for folders outside every mod.
 
 When a tool reads a named source file with `"current"` (the `relativePath` of the focus tools, the `path` of `hoi4.script_validate`) and the selected mod lacks that file, or no mod could be selected, the server uses the one mod that has it, and fails with `WORKSPACE_SOURCE_AMBIGUOUS` if several do.
 

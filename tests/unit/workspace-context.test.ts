@@ -72,7 +72,8 @@ describe('implicit workspace resolution outside every mod', () => {
       serverStateRoot: path.join(base, 'server-state-beta'),
       workspaces: [{ id: 'beta', name: 'beta', kind: 'mod', root: path.join(modRoot, 'beta') }],
     });
-    for (const candidate of [configuration, onlyBeta]) {
+    const withDefault = { ...configuration, defaultWorkspace: 'beta' };
+    for (const candidate of [configuration, onlyBeta, withDefault]) {
       const resolver = await WorkspaceResolver.create(candidate);
       const failure = (await resolver
         .resolveClientWorkspaceId([path.join(own, 'common')])
