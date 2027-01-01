@@ -52,7 +52,7 @@ export function inspectFocusScenario(
     .sort((left, right) => compareCodeUnits(left.id, right.id))
     .map((focus): FocusScenarioCase => {
       const missingPrerequisiteGroups = focus.prerequisites.groups
-        .filter(({ focusIds }) => !focusIds.some((id) => completed.has(id)))
+        .filter(({ focusIds }) => focusIds.length > 0 && !focusIds.some((id) => completed.has(id)))
         .map(({ focusIds }) => [...focusIds].sort(compareCodeUnits));
       const blockedRouteLockIds = focus.routeLocks
         .filter((lock) => !routeLockSatisfied(lock, completed))
