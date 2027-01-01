@@ -5,6 +5,7 @@ import { serverConfigurationSchema, type ServerConfiguration } from './configura
 import { CoreEngine } from './engine.js';
 import { JobExecutor, type JobOperations } from './job-executor.js';
 import { JobService } from './job-service.js';
+import { idleWorkerShouldExit } from './worker-memory.js';
 import { compactManagedHeap } from './managed-heap.js';
 import { WorkspaceResolver } from './workspace.js';
 import { registerWorkerOperations, workerDomain } from './job-operation-registration.js';
@@ -40,6 +41,7 @@ let warm: WarmState | undefined;
 let busy = false;
 let started = false;
 let idleTimer: NodeJS.Timeout | undefined;
+let memoryTimer: NodeJS.Timeout | undefined;
 
 /** Share of the heap limit a worker may still hold in memory after a job and a full collection. */
 const WARM_HEAP_SHARE = 0.4;
@@ -120,6 +122,7 @@ process.on('message', (value: unknown) => {
   busy = true;
   clearTimeout(startup);
   if (idleTimer !== undefined) clearTimeout(idleTimer);
+  if (memoryTimer !== undefined) clearInterval(memoryTimer);
   void runJob(value)
     .catch((error: unknown) => {
       // The host reads this line back to tell an uncaught job error from a memory failure.
@@ -130,13 +133,24 @@ process.on('message', (value: unknown) => {
       busy = false;
       const idleSeconds = warm?.resolver.config().jobWorkerIdleSeconds ?? 0;
       // A failed job leaves state of unknown health; start the next job in a fresh worker.
-      if (!process.connected || idleSeconds === 0 || process.exitCode === 1 || !heapAllowsReuse()) {
+      if (
+        !process.connected ||
+        idleSeconds === 0 ||
+        process.exitCode === 1 ||
+        !heapAllowsReuse() ||
+        idleWorkerShouldExit()
+      ) {
         finish();
         return;
       }
       process.send?.({ type: 'idle' }, () => undefined);
       idleTimer = setTimeout(finish, idleSeconds * 1000);
       idleTimer.unref();
+      // A game that starts meanwhile needs the memory more than the next job needs a warm index.
+      memoryTimer = setInterval(() => {
+        if (idleWorkerShouldExit()) finish();
+      }, 5_000);
+      memoryTimer.unref();
     });
 });
 process.send({ type: 'ready' });

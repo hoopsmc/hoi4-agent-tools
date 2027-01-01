@@ -15,7 +15,12 @@ import {
   FOCUS_NODE_WIDTH_PIXELS,
   FOCUS_VERTICAL_GRID_PIXELS,
 } from './geometry.js';
-import { orthogonalConnector, orthogonalDropPasses } from './quality/orthogonal.js';
+import { buildQualityGraph } from './quality/graph.js';
+import {
+  ORTHOGONAL_STEM_CLEARANCE,
+  orthogonalConnector,
+  orthogonalDropPasses,
+} from './quality/orthogonal.js';
 import {
   FOCUS_GRAPH_MAX_DEPTH,
   FOCUS_DIAGNOSTIC_MAX,
@@ -1554,6 +1559,61 @@ function* mutualExclusionSpacingDiagnostics(context: LayoutContext): LayoutSteps
   }
 }
 
+/**
+ * The game joins two mutually exclusive focuses of one row with a straight line, which runs through
+ * every focus between them. A focus that also excludes one of the two is part of the same choice.
+ */
+function* exclusiveLineDiagnostics(context: LayoutContext, plan: FocusTreePlan): LayoutSteps<void> {
+  const graph = buildQualityGraph(plan, [...context.placed.values()]);
+  const rows = new Map<number, FocusLayoutNode[]>();
+  for (const node of context.placed.values()) {
+    const row = rows.get(node.y) ?? [];
+    row.push(node);
+    rows.set(node.y, row);
+  }
+  for (const row of rows.values())
+    row.sort((left, right) => left.x - right.x || compareCodeUnits(left.id, right.id));
+  for (const [index, [firstId, secondId]] of graph.exclusions.entries()) {
+    yield* cancellationCheckpoint(context.signal, index, 16);
+    const first = context.placed.get(firstId)!;
+    const second = context.placed.get(secondId)!;
+    if (first.y !== second.y) continue;
+    const from = Math.min(first.x, second.x);
+    const to = Math.max(first.x, second.x);
+    const between = rows.get(first.y)!.filter((node) => {
+      context.work.spend('exclusive line comparison');
+      return (
+        node.x > from &&
+        node.x < to &&
+        node.x - from >= ORTHOGONAL_STEM_CLEARANCE &&
+        to - node.x >= ORTHOGONAL_STEM_CLEARANCE &&
+        context.mutualExclusions.get(node.id)?.has(firstId) !== true &&
+        context.mutualExclusions.get(node.id)?.has(secondId) !== true
+      );
+    });
+    if (between.length === 0) continue;
+    const focusIds = between.map(({ id }) => id);
+    // An `offset` or `allow_branch` can move or hide a focus, so the three may never meet in the game.
+    const conditional = [firstId, secondId, ...focusIds].filter(
+      (id) => graph.offsetDependent.has(id) || graph.conditional.has(id),
+    );
+    const focus = context.focuses.get(focusIds[0]!);
+    context.diagnostics.push({
+      code: 'FOCUS_LAYOUT_EXCLUSIVE_LINE_THROUGH_NODE',
+      severity: conditional.length === 0 ? 'warning' : 'info',
+      category: 'layout',
+      message: `The line between the mutually exclusive focuses ${firstId} and ${secondId} runs through ${focusIds.join(', ')}${conditional.length === 0 ? '' : ' when they are shown together'}`,
+      ...(focus?.sourceLocation === undefined ? {} : { location: focus.sourceLocation }),
+      details: {
+        exclusiveFocusIds: [firstId, secondId],
+        focusIds,
+        y: first.y,
+        ...(conditional.length === 0 ? {} : { conditionalFocusIds: conditional }),
+      },
+    });
+  }
+}
+
 function* connectorNodeIntersectionDiagnostics(
   context: LayoutContext,
   edges: readonly LayoutConnector[],
@@ -2839,6 +2899,7 @@ function* layoutFocusTreeSteps(
   yield* visibleOverlapDiagnostics(context);
   const spacing = yield* sameRowSpacingDiagnostics(context);
   yield* mutualExclusionSpacingDiagnostics(context);
+  yield* exclusiveLineDiagnostics(context, plan);
   const edges = yield* connectorEdges(context);
   const crossingSummary = yield* connectorCrossings(edges, context);
   const nodeIntersectionCount = yield* connectorNodeIntersectionDiagnostics(context, edges);

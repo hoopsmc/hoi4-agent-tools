@@ -31,12 +31,14 @@ export async function resolveOperationWorkspaceForSource(
   try {
     resolvedWorkspaceId = await resolveOperationWorkspaceId(engine, context, workspaceId, signal);
   } catch (error) {
-    // A session outside every mod still names its mod through a source only one mod has.
+    // A session outside every mod still names its mod through a source only one mod has. A session
+    // inside an unregistered mod means a file of that mod, never one of the same name elsewhere.
     if (
       workspaceId !== 'current' ||
       relativePath === undefined ||
       !(error instanceof ServiceError) ||
-      !['WORKSPACE_CONTEXT_NOT_FOUND', 'WORKSPACE_CONTEXT_REQUIRED'].includes(error.code)
+      !['WORKSPACE_CONTEXT_NOT_FOUND', 'WORKSPACE_CONTEXT_REQUIRED'].includes(error.code) ||
+      error.details.unregisteredModFolder !== undefined
     ) {
       throw error;
     }

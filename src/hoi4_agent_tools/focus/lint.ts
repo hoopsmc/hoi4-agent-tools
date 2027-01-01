@@ -362,12 +362,16 @@ export function lintFocusTree(plan: FocusTreePlan, options: FocusLintOptions = {
       });
     }
     for (const group of focus.prerequisites.groups) {
-      if ((group as { operator: string }).operator !== 'or' || group.focusIds.length === 0) {
+      const nonOr = (group as { operator: string }).operator !== 'or';
+      // The base game has an empty group itself, so it cannot stop a render.
+      if (nonOr || group.focusIds.length === 0) {
         diagnostics.push({
-          code: 'FOCUS_PREREQUISITE_GROUP_MALFORMED',
-          severity: 'error',
+          code: nonOr ? 'FOCUS_PREREQUISITE_GROUP_MALFORMED' : 'FOCUS_PREREQUISITE_GROUP_EMPTY',
+          severity: nonOr ? 'error' : 'warning',
           category: 'syntax',
-          message: `Focus ${focus.id} contains an empty or non-OR prerequisite group`,
+          message: nonOr
+            ? `Focus ${focus.id} contains a non-OR prerequisite group`
+            : `Focus ${focus.id} has an empty prerequisite group, which requires nothing`,
           ...(group.sourceLocation === undefined
             ? withFocusLocation(focus)
             : { location: group.sourceLocation }),

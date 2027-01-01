@@ -209,6 +209,33 @@ describe('focus rendered connector geometry', () => {
     );
   });
 
+  it('names a focus under the line between two exclusive focuses of one row', () => {
+    const through = (focuses: FocusNodePlan[]) =>
+      layoutFocusTree(focusPlan(focuses)).diagnostics.filter(
+        ({ code }) => code === 'FOCUS_LAYOUT_EXCLUSIVE_LINE_THROUGH_NODE',
+      );
+    const left = { ...focusNode('left', 0, 2), mutuallyExclusive: ['right'] };
+    const right = focusNode('right', 6, 2);
+    const between = focusNode('between', 2, 2);
+
+    expect(through([left, between, right])).toEqual([
+      expect.objectContaining({
+        severity: 'warning',
+        details: { exclusiveFocusIds: ['left', 'right'], focusIds: ['between'], y: 2 },
+      }),
+    ]);
+    // A branch that may be hidden can only meet the line when both are shown.
+    expect(through([left, { ...between, allowBranch: reward }, right])).toEqual([
+      expect.objectContaining({
+        severity: 'info',
+        details: expect.objectContaining({ conditionalFocusIds: ['between'] }),
+      }),
+    ]);
+    // Three choices in a row belong together, and another row is clear of the line.
+    expect(through([left, { ...between, mutuallyExclusive: ['left'] }, right])).toEqual([]);
+    expect(through([left, focusNode('between', 2, 3), right])).toEqual([]);
+  });
+
   it('crops unused positive authored coordinates from the review canvas', async () => {
     const first = focusNode('first', 6, 4);
     const second = focusNode('second', 8, 6, first.id);
