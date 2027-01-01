@@ -35,3 +35,10 @@ HOI4 Agent Tools is a public Model Context Protocol server for coding agents tha
 - Document unsupported constructs precisely; do not hide them behind guessed behavior.
 - Release only from a clean, tested commit through the repository workflows.
 - Merge pull requests and push without asking the maintainer once the required checks pass (maintainer decision D-23, 2026-11-06). Never force push, never reset or clean in a way that loses work, and never delete a branch with unmerged work.
+
+## Run and project state
+
+- Install with `npm ci`, build with `npm run build` and launch the MCP stdio server with `node dist/bin/stdio.js`. Connect an MCP client to its standard streams.
+- Read `CHANGELOG.md` for shipped changes and `docs/adr/` for accepted designs. Check open GitHub issues and pull requests for planned and unfinished work.
+- This repository ships no local agent skills or helper profiles. Use `CONTRIBUTING.md` and the domain tests under `tests/`.
+- Pushing a matching v<version> tag triggers [the release workflow](.github/workflows/release.yml).
