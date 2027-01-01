@@ -1,4 +1,4 @@
-import { realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { lstat, mkdir, opendir, readFile, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import {
@@ -353,6 +353,31 @@ function workspaceCandidates(workspaces: readonly ResolvedWorkspace[]): {
         ? 'Add a mod folder to modRoots in the server configuration'
         : `Pass "workspaceId":${JSON.stringify(example)} (or another folder in modFolders)`,
   };
+}
+
+/** The nearest folder from `start` upwards that holds a mod's descriptor.mod, if any. */
+function enclosingModFolder(start: string): string | undefined {
+  for (let folder = start; ; folder = path.dirname(folder)) {
+    if (existsSync(path.join(folder, 'descriptor.mod'))) return folder;
+    if (path.dirname(folder) === folder) return undefined;
+  }
+}
+
+/**
+ * The refusal for a caller that stands in a mod the configuration does not list. It names that mod
+ * and no other: an agent that follows an example would write into somebody else's mod.
+ */
+function unregisteredMod(folder: string, workspaceCount: number): ServiceError {
+  const name = path.basename(folder);
+  return new ServiceError(
+    'WORKSPACE_CONTEXT_NOT_FOUND',
+    `The mod ${JSON.stringify(name)} is not registered. Add its parent folder to modRoots in the server configuration and restart the server`,
+    {
+      unregisteredModFolder: name,
+      workspaceCount,
+      fix: `Add the folder that contains ${JSON.stringify(name)} to modRoots in the server configuration, then restart the server`,
+    },
+  );
 }
 
 function requestedWorkspaceAlias(value: string): string {
@@ -781,8 +806,10 @@ export class WorkspaceResolver {
         { currentDirectory },
       );
     }
-    const fallback = this.fallbackWorkspaceId(workspaces);
+    const unregistered = enclosingModFolder(canonicalDirectory);
+    const fallback = this.fallbackWorkspaceId(workspaces, unregistered === undefined);
     if (fallback !== undefined) return fallback;
+    if (unregistered !== undefined) throw unregisteredMod(unregistered, workspaces.length);
     throw new ServiceError(
       'WORKSPACE_CONTEXT_REQUIRED',
       `The MCP working directory does not identify one writable mod workspace. ${WORKSPACE_CONTEXT_FIX}`,
@@ -808,8 +835,12 @@ export class WorkspaceResolver {
     );
     if (matches.length === 1) return matches[0]!.id;
     if (matches.length === 0) {
-      const fallback = this.fallbackWorkspaceId(workspaces);
+      const unregistered = canonicalRoots
+        .map((rootPath) => enclosingModFolder(rootPath))
+        .find((folder) => folder !== undefined);
+      const fallback = this.fallbackWorkspaceId(workspaces, unregistered === undefined);
       if (fallback !== undefined) return fallback;
+      if (unregistered !== undefined) throw unregisteredMod(unregistered, workspaces.length);
       throw new ServiceError(
         'WORKSPACE_CONTEXT_NOT_FOUND',
         workspaces.length === 0
@@ -827,16 +858,20 @@ export class WorkspaceResolver {
 
   /**
    * The mod used when neither the client roots nor the working directory name one: the
-   * configured default when the caller may use it, else the only mod the caller can see.
+   * configured default when the caller may use it, else the only mod the caller can see. A caller
+   * inside another mod that is not registered does not mean that only mod (`guess` false).
    */
-  private fallbackWorkspaceId(workspaces: readonly ResolvedWorkspace[]): string | undefined {
+  private fallbackWorkspaceId(
+    workspaces: readonly ResolvedWorkspace[],
+    guess: boolean,
+  ): string | undefined {
     if (
       this.#defaultWorkspaceId !== undefined &&
       workspaces.some(({ id }) => id === this.#defaultWorkspaceId)
     ) {
       return this.#defaultWorkspaceId;
     }
-    return workspaces.length === 1 ? workspaces[0]!.id : undefined;
+    return guess && workspaces.length === 1 ? workspaces[0]!.id : undefined;
   }
 
   /** Find one mod containing an existing source path when a stale client root selected another mod. */

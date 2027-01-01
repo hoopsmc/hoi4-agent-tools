@@ -30,6 +30,8 @@ Optional tasks are available for all 27 domain tools; the 7 reference tools and 
 
 Domain tools run in a separate worker process. After a job the worker stays warm for `jobWorkerIdleSeconds` (default 180) and runs its server's next job with the indexes it already loaded, so a second GUI render or decision inspection of a large mod skips the cold scan. An idle worker holds no execution slot, exits when its idle time ends or its server closes, and a worker whose job failed, or whose heap still holds more than 40% of its limit after a job and a full collection, is never reused (the next job starts a fresh worker, so several heavy jobs in a row cannot exhaust one worker's heap). Set `jobWorkerIdleSeconds: 0` to start a fresh worker for every job.
 
+Workers leave memory to a running game. On Windows and Linux a job that needs a new worker stays queued until the computer has 4 GB of free memory (at most a quarter of its physical memory), for at most ten minutes, and can be cancelled meanwhile. An idle worker checks the same limit every five seconds and exits as soon as free memory falls below it. A job that already runs keeps its memory until it ends.
+
 ## Results
 
 Task results are exact tool results, including linked artifacts, partial-analysis markers, validation evidence, and tool-level errors.

@@ -19,6 +19,7 @@ import { containedGeneratedPath, type ResolvedWorkspace } from './workspace.js';
 import { ServiceError } from './result.js';
 import { isDomainToolName } from './domain-tools.js';
 import { classifyWorkerExit, workerHeapMiB, type WorkerExitEvidence } from './worker-exit.js';
+import { waitForWorkerMemory, workerMemoryNeedMiB } from './worker-memory.js';
 
 const maximumCheckpointRecoveries = 2;
 const maximumPreDispatchRecoveries = 2;
@@ -359,6 +360,16 @@ export class JobWorkerHost {
     const warm = configuration.jobWorkerIdleSeconds > 0;
     progress.stage = 'startup';
     const reused = warm ? this.takeIdleWorker(workspaceId) : undefined;
+    if (reused === undefined) {
+      const wanted = async (): Promise<boolean> => {
+        const waiting = await this.jobs.get(workspaceId, id, principal);
+        return (
+          !['completed', 'failed', 'cancelled'].includes(waiting.status) && !waiting.cancelRequested
+        );
+      };
+      const needMiB = workerMemoryNeedMiB(workerHeapMiB(configuration.jobWorkerMaxHeapMiB));
+      if (!(await waitForWorkerMemory({ needMiB, wanted }))) return;
+    }
     const child = reused ?? (await this.startWorker(configuration.jobWorkerMaxHeapMiB));
     try {
       progress.stage = 'handoff';

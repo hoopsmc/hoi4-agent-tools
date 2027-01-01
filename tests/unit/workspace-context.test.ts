@@ -60,6 +60,42 @@ describe('implicit workspace resolution outside every mod', () => {
     expect(resolver.resolveWorkspaceId('ALPHA')).toBe(resolver.get('alpha').id);
   });
 
+  it('names an unregistered mod and offers no other mod', async () => {
+    const { base, modRoot, configuration } = await mods();
+    const own = path.join(base, 'elsewhere', 'gamma');
+    await mkdir(path.join(own, 'common'), { recursive: true });
+    await writeFile(path.join(own, 'descriptor.mod'), 'name="Gamma"\n');
+    await mkdir(path.join(modRoot, 'beta', 'common', 'national_focus'), { recursive: true });
+    await writeFile(path.join(modRoot, 'beta', ...FOCUS.split('/')), 'focus_tree = { }\n');
+    const onlyBeta = serverConfigurationSchema.parse({
+      version: 1,
+      serverStateRoot: path.join(base, 'server-state-beta'),
+      workspaces: [{ id: 'beta', name: 'beta', kind: 'mod', root: path.join(modRoot, 'beta') }],
+    });
+    for (const candidate of [configuration, onlyBeta]) {
+      const resolver = await WorkspaceResolver.create(candidate);
+      const failure = (await resolver
+        .resolveClientWorkspaceId([path.join(own, 'common')])
+        .catch((error: unknown) => error)) as ServiceError;
+      expect(failure).toMatchObject({
+        code: 'WORKSPACE_CONTEXT_NOT_FOUND',
+        details: { unregisteredModFolder: 'gamma' },
+      });
+      expect(JSON.stringify([failure.message, failure.details])).not.toMatch(
+        /alpha|beta|elsewhere/u,
+      );
+      // A file of the same name in a registered mod is not the file the caller means.
+      await expect(
+        resolveOperationWorkspaceForSource(
+          engineFor(resolver),
+          { resolveCurrentWorkspaceId: () => resolver.resolveClientWorkspaceId([own]) },
+          'current',
+          FOCUS,
+        ),
+      ).rejects.toMatchObject({ details: { unregisteredModFolder: 'gamma' } });
+    }
+  });
+
   it('uses the configured default workspace for client roots and the working directory', async () => {
     const { outside, configuration } = await mods({ defaultWorkspace: 'beta' });
     const resolver = await WorkspaceResolver.create(configuration);
