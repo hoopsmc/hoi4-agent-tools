@@ -29,11 +29,14 @@ HOI4 Agent Tools is a public Model Context Protocol server for coding agents tha
 
 ## Documentation and releases
 
-- Record architecture changes in `docs/adr`.
+- Record architecture changes in `docs/adr`. Keep mod-specific conversions outside the server. Use neutral fixtures and examples throughout code, schemas, decisions and documentation.
+- Port one route per pull request. Compare output, memory and latency on pinned local inputs. Keep the TypeScript route until parity is established and report which engine actually ran.
+- Use only maintainer-approved captures from a real playable map for public comparisons, once the maintainer confirms reliability. Offline renders and synthetic demos cannot establish this.
 - Keep package version, server version, schemas, `server.json`, and changelog synchronized.
 - Public tool schema changes require compatibility review and semantic versioning.
 - Document unsupported constructs precisely; do not hide them behind guessed behavior.
-- Release only from a clean, tested commit through the repository workflows.
+- Release only from a clean, tested commit through the repository workflows. Hold merges while main CI is queued, waiting or running. Rerun a cancelled release check. The designated releaser tags only the clean commit that passed.
+- Match CI features, flags and environment in release package tests, including test-abort. Exclude test flags from shipped binaries. Verify SHA-256 for bundled Windows x64, macOS arm64 and glibc Linux x64 and arm64 binaries.
 - Merge pull requests and push without asking the maintainer once the required checks pass (maintainer decision D-23, 2026-11-06). Never force push, never reset or clean in a way that loses work, and never delete a branch with unmerged work.
 
 ## Run and project state
