@@ -1,2 +1,0 @@
-- An empty `prerequisite = {}` is now the warning `FOCUS_PREREQUISITE_GROUP_EMPTY`. The base game has one itself. It was an error, so `hoi4.focus_render` called the picture of the base game's Vichy France tree incomplete, and a scenario kept such a focus locked. A prerequisite group that is not an OR group stays an error.
-- `FOCUS_LAYOUT_EXCLUSIVE_LINE_THROUGH_NODE` names every focus that stands on the line the game draws between two mutually exclusive focuses of one row. It is a warning, or a note when an `offset` or `allow_branch` decides whether they meet.
